@@ -118,7 +118,10 @@ export default function DecisionsPage() {
             </div>
             <div className="space-y-3 text-sm">
               <p>{formatDate(`${today}T12:00:00Z`)}</p>
-              <Button variant="outline" onClick={load} disabled={loading}>{loading ? 'در حال دریافت…' : 'به‌روزرسانی داده‌ها'}</Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={load} disabled={loading}>{loading ? 'در حال دریافت…' : 'به‌روزرسانی داده‌ها'}</Button>
+                <Link className={linkClass} href="/decisions/lab">آزمایشگاه نقدینگی · داده نمونه</Link>
+              </div>
               {updatedAt && !loading && !error && <p className="text-xs text-muted-foreground">آخرین دریافت: {updatedAt}</p>}
             </div>
           </div>
