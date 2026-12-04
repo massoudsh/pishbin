@@ -758,7 +758,43 @@ export class ApiClient {
     return response.data;
   }
 
+  async assignInvoiceBusiness(id: number, business_id: number | null) {
+    await this.client.put(`/cash-workflows/invoices/${id}/business`, { business_id });
+  }
+  async savePaymentPromise(id: number, promise_date: string | null, note: string) {
+    await this.client.put(`/cash-workflows/invoices/${id}/promise`, { promise_date, note });
+  }
+  async previewStatement(file: File, accountId: number, unit: 'IRT' | 'IRR') {
+    const form = new FormData();
+    form.append('file', file);
+    return (await this.client.post<{ rows: StatementPreview[], errors: number[] }>('/cash-workflows/statement-preview', form, { params: { account_id: accountId, unit } })).data;
+  }
+  async confirmStatement(accountId: number, row: StatementPreview['row'], transaction_ids: number[]) {
+    await this.client.post(`/cash-workflows/accounts/${accountId}/confirm-statement`, { row, transaction_ids });
+  }
+  async saveForecast(businessId: number, start: string, source: ForecastSource, days: PlannedCashDay[]) {
+    await this.client.post(`/cash-workflows/businesses/${businessId}/snapshots`, { start, source, days });
+  }
+  async listForecasts(businessId: number) {
+    return (await this.client.get<Array<{ id: number, start: string, source: ForecastSource }>>(`/cash-workflows/businesses/${businessId}/snapshots`)).data;
+  }
+  async compareForecast(businessId: number, snapshotId: number) {
+    return (await this.client.get<ForecastComparison>(`/cash-workflows/businesses/${businessId}/snapshots/${snapshotId}`)).data;
+  }
+
 }
 
 export const apiClient = new ApiClient();
 
+
+export type ForecastSource = 'baseline' | 'invoices' | 'checks';
+export type PlannedCashDay = { day: string, inflow: number, outflow: number };
+export type ForecastComparison = {
+  completed_days: number, match_count: number,
+  rows: Array<{ day: string, inflow: string, outflow: string, confirmed_inflow: string, confirmed_outflow: string,
+    inflow_difference: string, outflow_difference: string, entries: Array<{ description: string, amount: string, direction: 'income' | 'expense' }> }>;
+};
+export type StatementPreview = {
+  index: number, row: { day: string, amount: string, direction: 'income' | 'expense', description: string }, original: string,
+  confirmed: boolean, duplicate: boolean, groups: number[][], candidates: Array<{ id: number, amount: string, day: string, check_id: number | null }>;
+};

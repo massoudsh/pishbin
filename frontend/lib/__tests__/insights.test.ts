@@ -4,7 +4,7 @@ import {
   collectionPriorities, followUpMessage, obligationCapacity, paymentReliability,
   receivablesAging, thirteenWeekView,
 } from '../insights'
-import { DecisionDataSchema } from '../decision-center'
+import { cashTimeline, DecisionDataSchema, emptyScenario, scopeDecisionData } from '../decision-center'
 
 const today = '2026-11-25'
 
@@ -37,12 +37,12 @@ test('payment reliability computes on-time rate and average delay from paid invo
   assert.equal(result.hasHistory, true)
 })
 
-test('bounced cheques count only when settled and tied to the customer name', () => {
+test('bounced cheques count only for explicitly linked received cheques', () => {
   const result = paymentReliability(data({
     checks: [
-      { id: 1, account_id: 1, amount: 500, due_date: '2026-11-01', direction: 'received', status: 'bounced', counterparty_name: 'شرکت الف' },
-      { id: 2, account_id: 1, amount: 500, due_date: '2026-11-01', direction: 'received', status: 'pending', counterparty_name: 'شرکت الف' },
-      { id: 3, account_id: 1, amount: 500, due_date: '2026-11-01', direction: 'received', status: 'bounced', counterparty_name: 'شخص دیگر' },
+      { id: 1, account_id: 1, customer_id: 1, amount: 500, due_date: '2026-11-01', direction: 'received', status: 'bounced', counterparty_name: 'شرکت الف' },
+      { id: 2, account_id: 1, customer_id: 1, amount: 500, due_date: '2026-11-01', direction: 'received', status: 'pending', counterparty_name: 'شرکت الف' },
+      { id: 3, account_id: 1, amount: 500, due_date: '2026-11-01', direction: 'received', status: 'bounced', counterparty_name: 'شرکت الف' },
     ],
   }), today, 1)
   assert.equal(result.settledChecks, 1)
@@ -111,4 +111,36 @@ test('follow-up message uses real invoice data and stays empty for unknown ids',
   assert.match(message, /7/)
   assert.match(message, /5 روز/)
   assert.equal(followUpMessage(d, 999, today), '')
+})
+
+
+test('weekly rollup never adds a cheque and invoice for the same assumed receipt', () => {
+  const d = data({
+    checks: [
+      { id: 1, account_id: 1, amount: 60_000_000, due_date: today, direction: 'received', status: 'pending', counterparty_name: 'x' },
+      { id: 2, account_id: 1, amount: 100, due_date: '2026-12-29', direction: 'issued', status: 'bounced', counterparty_name: 'x' },
+    ],
+    invoices: [{ id: 3, customer_id: 1, amount: 60_000_000, due_date: today, paid_date: null, status: 'issued', promise_date: today }],
+  })
+  assert.equal(thirteenWeekView(d, today)[0].inflow, 0)
+  for (const receiptSource of ['invoices', 'checks'] as const) {
+    const scenario = { ...emptyScenario, receiptSource, receiptPercent: 100 }
+    const weekly = thirteenWeekView(d, today, 13, scenario)
+    assert.equal(weekly[0].inflow, 60_000_000)
+    assert.equal(weekly[0].outflow, 100)
+    assert.deepEqual(weekly.flatMap(w => w.days), cashTimeline(d, today, 91, scenario))
+  }
+})
+
+test('business scope uses account membership and explicit invoice assignment', () => {
+  const d = data({
+    accounts: [{ id: 1, business_id: 2, name: 'جاری', account_type: 'checking', balance: 100, currency: 'IRT' }],
+    invoices: [
+      { id: 1, business_id: 2, customer_id: 1, amount: 100, due_date: today, paid_date: null, status: 'issued' },
+      { id: 2, customer_id: 1, amount: 100, due_date: today, paid_date: null, status: 'issued' },
+    ],
+  })
+  assert.deepEqual(scopeDecisionData(d, 2).invoices.map(i => i.id), [1])
+  assert.equal(scopeDecisionData(d, null).invoices.length, 2)
+  assert.deepEqual(thirteenWeekView(scopeDecisionData(d, 3), today), [])
 })

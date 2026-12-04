@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from app.models.transaction import Transaction, TransactionType
 from app.models.account import Account
+from app.models.cash_workflows import StatementTransaction
 from app.models.invoice import Invoice
 from app.models.check import Check
 from app.schemas.transaction import TransactionCreate, TransactionUpdate
@@ -123,6 +124,8 @@ class TransactionsService:
         return db_transaction
     
     def _ensure_not_settlement(self, transaction_id: int) -> None:
+        if self.db.get(StatementTransaction, transaction_id):
+            raise ValueError("Reconciled transactions cannot be edited or deleted")
         if self.db.query(Invoice.id).filter(Invoice.settlement_transaction_id == transaction_id).first() or self.db.query(Check.id).filter(Check.settlement_transaction_id == transaction_id).first():
             raise ValueError("Settlement transactions cannot be edited or deleted")
 
