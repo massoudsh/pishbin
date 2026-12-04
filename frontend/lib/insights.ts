@@ -1,4 +1,4 @@
-import { daysBetween, openInvoices, shiftDate, type DecisionData } from './decision-center'
+import { cashAccounts, cashTimeline, currencyBlocked, daysBetween, emptyScenario, openInvoices, type DecisionData, type Scenario } from './decision-center'
 
 /**
  * Five SME decision features derived only from recorded invoices, cheques and
@@ -12,7 +12,7 @@ export function paymentReliability(data: DecisionData, today: string, customerId
   const open = openInvoices(invoices)
   const onTime = paid.filter(invoice => (invoice.paid_date as string) <= invoice.due_date).length
   const delays = paid.map(invoice => daysBetween(invoice.due_date, invoice.paid_date as string))
-  const receivedChecks = data.checks.filter(check => check.counterparty_name === data.customers.find(customer => customer.id === customerId)?.name)
+  const receivedChecks = data.checks.filter(check => check.direction === 'received' && check.customer_id === customerId)
   const settledChecks = receivedChecks.filter(check => check.status === 'cleared' || check.status === 'bounced')
   const bouncedChecks = settledChecks.filter(check => check.status === 'bounced').length
   // Conservative settlement term: observed average delay, floored at 0, and
@@ -53,30 +53,14 @@ export function collectionPriorities(data: DecisionData, today: string): Collect
   }).sort((a, b) => b.score - a.score || a.invoiceId - b.invoiceId)
 }
 
-export type WeeklyRow = { weekStart: string; inflow: number; outflow: number; net: number; closing: number }
-
-/**
- * The 13-week rolling view used by most forecasting tools. Weeks before any
- * recorded due date just show the opening position, so the number is never a
- * guess: it is the cash position if nothing else happens.
- */
-export function thirteenWeekView(data: DecisionData, today: string, horizonWeeks = 13): WeeklyRow[] {
-  // Mixed-currency or non-cash data cannot be summed honestly, so return nothing
-  // rather than an incomplete total.
-  if (data.accounts.some(a => ['checking', 'savings', 'other'].includes(a.account_type.toLowerCase()) && a.currency !== 'IRT')) return []
-  let balance = data.accounts.filter(a => a.is_active !== false && ['checking', 'savings', 'other'].includes(a.account_type.toLowerCase()) && a.currency === 'IRT').reduce((sum, a) => sum + a.balance, 0)
-  return Array.from({ length: horizonWeeks }, (_, week) => {
-    const start = shiftDate(today, week * 7)
-    const end = shiftDate(today, week * 7 + 6)
-    const inWeek = (date: string) => date >= start && date <= end
-    // An unpaid issued cheque already past its due date is reserved once, in the
-    // first week (clamped to today), matching the decision desk.
-    const outflow = data.checks.filter(c => c.direction === 'issued' && c.status !== 'voided' && c.status !== 'cleared'
-      && inWeek(c.due_date < today ? today : c.due_date)).reduce((sum, c) => sum + c.amount, 0)
-    const inflow = data.checks.filter(c => c.direction === 'received' && c.status === 'pending' && inWeek(c.due_date)).reduce((sum, c) => sum + c.amount, 0)
-      + data.invoices.filter(i => ['issued', 'overdue'].includes(i.status) && i.due_date >= start && inWeek(i.due_date)).reduce((sum, i) => sum + i.amount, 0)
-    balance += inflow - outflow
-    return { weekStart: start, inflow, outflow, net: inflow - outflow, closing: balance }
+/** Weekly totals are a rollup of the exact same daily assumptions and events. */
+export function thirteenWeekView(data: DecisionData, today: string, horizonWeeks = 13, scenario: Scenario = emptyScenario) {
+  const timeline = cashTimeline(data, today, horizonWeeks * 7, scenario)
+  return Array.from({ length: timeline.length / 7 }, (_, index) => {
+    const days = timeline.slice(index * 7, index * 7 + 7)
+    const inflow = days.reduce((sum, day) => sum + day.inflow, 0)
+    const outflow = days.reduce((sum, day) => sum + day.outflow, 0)
+    return { weekStart: days[0].date, inflow, outflow, net: inflow - outflow, closing: days[6].balance, days }
   })
 }
 
@@ -87,8 +71,8 @@ export type Capacity = { available: number; ratio: number | null; band: 'unknown
  * recorded obligations, not a creditworthiness rating.
  */
 export function obligationCapacity(data: DecisionData, today: string): Capacity {
-  if (data.accounts.some(a => ['checking', 'savings', 'other'].includes(a.account_type.toLowerCase()) && a.currency !== 'IRT')) return { available: 0, ratio: null, band: 'unknown', used: 0 }
-  const available = data.accounts.filter(a => a.is_active !== false && ['checking', 'savings', 'other'].includes(a.account_type.toLowerCase()) && a.currency === 'IRT').reduce((sum, a) => sum + a.balance, 0)
+  if (currencyBlocked(data)) return { available: 0, ratio: null, band: 'unknown', used: 0 }
+  const available = cashAccounts(data).reduce((sum, a) => sum + a.balance, 0)
   const used = data.checks.filter(c => c.direction === 'issued' && (c.status === 'pending' || c.status === 'bounced')).reduce((sum, c) => sum + c.amount, 0)
   if (available <= 0) return { available, ratio: null, band: 'unknown', used }
   const ratio = used / available
