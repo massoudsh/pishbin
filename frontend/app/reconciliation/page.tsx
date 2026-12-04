@@ -88,6 +88,7 @@ export default function ReconciliationPage() {
       <main className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold text-foreground">{fa.reconciliation.title}</h1>
+          <Link href="/reconciliation/confirm" className="mt-2 inline-block text-sm font-medium underline">تطبیق چند تراکنش و ثبت تأیید بانکی</Link>
           {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
         </div>
 

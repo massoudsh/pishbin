@@ -55,6 +55,8 @@ class SettlementService:
         account = self.db.query(Account).filter(Account.id == account_id, Account.user_id == user_id).populate_existing().with_for_update().first()
         if not account or not account.is_active or account.currency != "IRT" or account.account_type.value not in ("checking", "savings", "other"):
             raise ValueError("Settlement requires an owned active cash account denominated in IRT")
+        if is_invoice and document.business_id is not None and document.business_id != account.business_id:
+            raise ValueError("Settlement account must belong to the invoice business")
         if transaction is None:
             delta = amount if kind == TransactionType.INCOME else -amount
             balance = Decimal(account.balance) + delta

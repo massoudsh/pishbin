@@ -39,6 +39,9 @@ class InvoiceSettlement(BaseModel):
 
 
 class InvoiceOut(InvoiceBase):
+    business_id: int | None = None
+    promise_date: date | None = None
+    promise_note: str | None = None
     settlement_transaction_id: Optional[int] = None
     id: int
     user_id: int

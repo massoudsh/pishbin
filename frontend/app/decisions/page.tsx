@@ -1,5 +1,6 @@
 'use client'
 
+import { ForecastScorecard, InvoiceWorkflow } from '@/components/forms/CashWorkflowControls'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
@@ -10,7 +11,7 @@ import { Stat } from '@/components/ui/stat'
 import { CashFlowChart } from '@/components/ui/cash-flow-chart'
 import { apiClient } from '@/lib/api'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/utils'
-import { cashAccounts, cashTimeline, collectionQueue, currencyBlocked, customerExposure, DecisionDataSchema, emptyScenario, readiness, shiftDate, tehranToday, type DecisionData, type Scenario } from '@/lib/decision-center'
+import { cashAccounts, cashTimeline, collectionQueue, currencyBlocked, customerExposure, DecisionDataSchema, emptyScenario, readiness, scopeDecisionData, shiftDate, tehranToday, type DecisionData, type Scenario } from '@/lib/decision-center'
 import { collectionPriorities, followUpMessage, obligationCapacity, paymentReliability, receivablesAging, thirteenWeekView } from '@/lib/insights'
 
 const sections = [
@@ -25,7 +26,7 @@ const fieldClass = 'mt-2 w-full rounded-xl border border-border bg-background p-
 const linkClass = 'inline-flex items-center justify-center rounded-xl border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted'
 
 export default function DecisionsPage() {
-  const [data, setData] = useState<DecisionData | null>(null)
+  const [rawData, setData] = useState<DecisionData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [unauthorized, setUnauthorized] = useState(false)
@@ -39,16 +40,24 @@ export default function DecisionsPage() {
   const [notice, setNotice] = useState('')
   const [reminder, setReminder] = useState('')
 
+  const [businesses, setBusinesses] = useState<Awaited<ReturnType<typeof apiClient.getBusinesses>>>([])
+  const [business, setBusiness] = useState<number | null>(null)
+  const [floor, setFloor] = useState(0)
+  const [weekSource, setWeekSource] = useState<'baseline' | 'invoices' | 'checks'>('baseline')
+  const data = useMemo(() => rawData ? scopeDecisionData(rawData, business) : null, [rawData, business])
+
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
     setData(null)
     setUnauthorized(false)
     try {
-      const [accounts, checks, invoices, customers] = await Promise.all([
-        apiClient.getAllAccounts(), apiClient.getChecks(), apiClient.getInvoices(), apiClient.getCustomers(),
+      const [accounts, checks, invoices, customers, businesses] = await Promise.all([
+        apiClient.getAllAccounts(), apiClient.getChecks(), apiClient.getInvoices(), apiClient.getCustomers(), apiClient.getBusinesses(),
       ])
       setData(DecisionDataSchema.parse({ accounts, checks, invoices, customers }))
+      setBusinesses(businesses)
+      setBusiness(current => businesses.some(item => item.id === current) ? current : null)
       setToday(tehranToday())
       setUpdatedAt(new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }))
     } catch (err) {
@@ -75,7 +84,9 @@ export default function DecisionsPage() {
   const capacity = data ? obligationCapacity(data, today) : null
   const priorities = useMemo(() => data ? collectionPriorities(data, today) : [], [data, today])
   const aging = useMemo(() => data ? receivablesAging(data, today) : [], [data, today])
-  const weeks = useMemo(() => data ? thirteenWeekView(data, today) : [], [data, today])
+  const weeks = useMemo(() => data ? thirteenWeekView(data, today, 13, weekSource === 'baseline' ? emptyScenario : { ...emptyScenario, receiptSource: weekSource, receiptPercent: 100 }) : [], [data, today, weekSource])
+  const firstUnderFloor = weeks.flatMap(w => w.days).find(d => d.balance < floor)
+  const sortedQueue = [...queue].sort((a, b) => Number(Boolean(b.promise_date && b.promise_date < today)) - Number(Boolean(a.promise_date && a.promise_date < today)) || (priorities.find(p => p.invoiceId === b.id)?.score ?? 0) - (priorities.find(p => p.invoiceId === a.id)?.score ?? 0))
   const priorityOf = (id: number) => priorities.find(p => p.invoiceId === id)
   const selected = sections.find(s => s.id === active)!
 
@@ -131,6 +142,10 @@ export default function DecisionsPage() {
           <Card><CardContent className="space-y-4 pt-5"><p role="alert">{error}</p>{unauthorized ? <Link className={linkClass} href="/login">ورود به حساب</Link> : <Button onClick={load}>تلاش دوباره</Button>}</CardContent></Card>
         ) : data && (
           <>
+            <div className="flex flex-wrap items-end gap-3 rounded-xl border border-border p-3">
+              <label>نمای کسب‌وکار<select className={fieldClass} value={business ?? ''} onChange={e => { setBusiness(e.target.value ? Number(e.target.value) : null); setFloor(0); setReminder(''); setNotice('') }}><option value="">همه کسب‌وکارها (ترکیبی)</option>{businesses.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
+              <p className="text-sm text-muted-foreground">فاکتور بدون تخصیص فقط در نمای ترکیبی دیده می‌شود. مانده ترکیبی به معنی امکان جابه‌جایی وجه نیست.</p>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Stat label="مانده حساب‌های نقدی" value={blocked ? 'نیاز به بررسی' : formatCurrency(currentBalance)} hint="بدون وام، کارت اعتباری و سرمایه‌گذاری" />
               <Stat label="اولین کسری در برنامه پایه" value={blocked ? 'نامشخص' : firstShortage ? formatDate(`${firstShortage.date}T12:00:00Z`) : 'در این بازه دیده نشد'} hint="فقط تعهدات چک؛ نه تضمین کفایت نقدینگی" />
@@ -220,9 +235,11 @@ export default function DecisionsPage() {
                     </CardContent></Card>
                     <p className="text-sm text-muted-foreground">اولویت بر اساس تأخیر، مبلغ، سابقه تأخیر و چک برگشتی محاسبه می‌شود و دلیل هر رتبه کنار آن نوشته شده است. این رتبه‌بندی امتیاز اعتباری نیست.</p>
                     <div className="space-y-3">
-                      {queue.filter(i => (bucket === 'all' || i.bucket === bucket) && (i.customer?.name ?? '').includes(query.trim())).map(invoice => (
+                      {sortedQueue.filter(i => (bucket === 'all' || i.bucket === bucket) && (i.customer?.name ?? '').includes(query.trim())).map(invoice => (
                         <Card key={invoice.id}><CardContent className="flex flex-wrap items-center justify-between gap-4 pt-5">
                           <div className="space-y-2"><h3 className="font-semibold">{invoice.customer?.name || `مشتری ${formatNumber(invoice.customer_id)}`}</h3><p>{formatCurrency(invoice.amount)}</p><p className="text-xs text-muted-foreground">فاکتور {formatNumber(invoice.id)} · {formatDate(`${invoice.due_date}T12:00:00Z`)}</p><Badge variant={invoice.daysLate ? 'warning' : 'neutral'}>{invoice.daysLate ? `${formatNumber(invoice.daysLate)} روز تأخیر` : 'سررسید امروز یا آینده'}</Badge><p className="text-xs leading-6 text-muted-foreground">دلیل اولویت: {(priorityOf(invoice.id)?.reasons ?? []).join(' · ')}</p></div>
+                          {invoice.promise_date && <p className="text-sm"><Badge variant={invoice.promise_date < today ? 'warning' : 'neutral'}>{invoice.promise_date < today ? 'قول پرداخت گذشته' : 'قول پرداخت باز'}</Badge> {formatDate(`${invoice.promise_date}T12:00:00Z`)} {invoice.promise_note}</p>}
+                          <InvoiceWorkflow invoice={invoice} businesses={businesses} today={today} onChange={() => { void load() }} />
                           <div className="flex flex-wrap gap-2"><Link className={linkClass} href={`/invoices#invoice-${invoice.id}`}>بررسی فاکتور</Link><Button variant="outline" size="sm" onClick={() => copyReminder(followUpMessage(data!, invoice.id, today))}>کپی متن پیگیری</Button></div>
                         </CardContent></Card>
                       ))}
@@ -245,14 +262,23 @@ export default function DecisionsPage() {
                 )}
 
                 {active === 'weeks' && (
-                  <Card><CardHeader><CardTitle>نمای هفتگی ۱۳ هفته</CardTitle><CardDescription>مانده پایان هر هفته پس از کسر چک‌های صادره و افزودن چک‌های دریافتی در جریان و فاکتورهای سررسیددار؛ درآمد یا هزینه‌ای حدس زده نمی‌شود.</CardDescription></CardHeader><CardContent className="space-y-4">
+                  <Card><CardHeader><CardTitle>نمای هفتگی ۱۳ هفته</CardTitle><CardDescription>همان محاسبه روزانه، خلاصه‌شده در هفته‌های هفت‌روزه. وصول فقط با انتخاب یک منبع و به‌صورت فرضی محاسبه می‌شود.</CardDescription></CardHeader><CardContent className="space-y-4">
+                    <div className="flex flex-wrap gap-3">
+                      <label>فرض دریافت<select className={fieldClass} value={weekSource} onChange={e => setWeekSource(e.target.value === 'checks' ? 'checks' : e.target.value === 'invoices' ? 'invoices' : 'baseline')}><option value="baseline">بدون وصول فرضی</option><option value="invoices">تمام فاکتورهای باز از امروز در سررسید</option><option value="checks">تمام چک‌های دریافتی در جریان از امروز در سررسید</option></select></label>
+                      {business !== null && <label>کف نقدینگی (تومان)<input className={fieldClass} type="number" min="0" max="1000000000000" value={floor} onChange={e => setFloor(Math.max(0, Math.min(1e12, Number(e.target.value) || 0)))} /></label>}
+                    </div>
+                    {business !== null && weeks.length > 0 && <p role="status">اولین پایان روز زیر کف: {firstUnderFloor ? formatDate(`${firstUnderFloor.date}T12:00:00Z`) : 'در این بازه دیده نشد'}</p>}
                     {weeks.length === 0 ? <p role="status" className="rounded-xl border border-dashed border-border p-6 text-sm">برای این نما یک حساب نقدی تومانی لازم است؛ حساب ارزی محاسبه را متوقف می‌کند.</p> : <>
                       <div className="overflow-auto rounded-xl border border-border" role="region" aria-label="جدول هفتگی" tabIndex={0}>
                         <table className="financial-table text-sm"><caption className="sr-only">پیش‌بینی هفتگی نقدینگی به تومان</caption><thead><tr>{['هفته', 'ورودی', 'خروجی', 'مانده پایان هفته'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead><tbody>
                           {weeks.map((week, index) => <tr key={week.weekStart}><td>هفته {formatNumber(index + 1)}<span className="block text-xs text-muted-foreground">{formatDate(`${week.weekStart}T12:00:00Z`)}</span></td><td>{formatCurrency(week.inflow)}</td><td>{formatCurrency(week.outflow)}</td><td className={week.closing < 0 ? 'font-semibold text-destructive' : 'font-semibold'}>{formatCurrency(week.closing)}{week.closing < 0 && <span className="block text-xs">کسری</span>}</td></tr>)}
                         </tbody></table>
                       </div>
-                      <p className="text-sm leading-7 text-muted-foreground">فقط رویدادهای ثبت‌شده وارد شده‌اند. چک صادره معوق در هفته اول رزرو می‌شود. فاکتور معوق در هفته اول به‌عنوان ورودی فرض نشده است؛ برای سناریوی وصول به «میز تصمیم» و «آزمایش تصمیم» مراجعه کنید. این نمای جریان نقدی نیست پیش‌بینی تضمینی.</p>
+                      {weeks.map((week, index) => <details className="rounded-xl border border-border p-3" key={week.weekStart}><summary className="cursor-pointer">ریز اسناد هفته {formatNumber(index + 1)}</summary><ul className="space-y-2 py-2 text-sm">{week.days.map(day => <li key={day.date}>{formatDate(`${day.date}T12:00:00Z`)} · ورودی {formatCurrency(day.inflow)} · خروجی {formatCurrency(day.outflow)} · مانده {formatCurrency(day.balance)}
+                        {day.checkIds.map(id => <Link className="ms-2 underline" key={id} href={`/checks#check-${id}`}>چک صادره {formatNumber(id)}</Link>)}
+                        {day.receiptIds.map(id => <Link className="ms-2 underline" key={id} href={weekSource === 'checks' ? `/checks#check-${id}` : `/invoices#invoice-${id}`}>{weekSource === 'checks' ? 'چک دریافتی' : 'فاکتور'} {formatNumber(id)}</Link>)}
+                      </li>)}</ul></details>)}
+                      {business === null ? <p className="text-sm">برای ذخیره کارنامه، یک کسب‌وکار انتخاب کنید.</p> : <ForecastScorecard key={business} business={business} start={shiftDate(today, 1)} source={weekSource} days={[...weeks[0].days.slice(1), weeks[1].days[0]].map(day => ({ day: day.date, inflow: day.inflow, outflow: day.outflow }))} />}
                     </>}
                   </CardContent></Card>
                 )}
@@ -265,7 +291,7 @@ export default function DecisionsPage() {
                 )}
               </section>
             </div>
-            <footer className="border-t border-border pt-5 text-xs leading-7 text-muted-foreground">دامنه این نسخه: همه داده‌های متعلق به کاربر؛ تفکیک شعبه هنوز اعمال نمی‌شود. هیچ وجهی جابه‌جا نمی‌شود و هیچ پیامکی خودکار ارسال نمی‌شود. برای سند جدید، از فرم اصلی استفاده کنید.</footer>
+            <footer className="border-t border-border pt-5 text-xs leading-7 text-muted-foreground">انتخاب کسب‌وکار فقط دامنه همین میز تصمیم را تغییر می‌دهد. هیچ وجهی جابه‌جا نمی‌شود و هیچ پیامکی خودکار ارسال نمی‌شود. برای سند جدید، از فرم اصلی استفاده کنید.</footer>
           </>
         )}
       </main>
