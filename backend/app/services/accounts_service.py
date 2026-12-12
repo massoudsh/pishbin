@@ -5,6 +5,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from app.models.transaction import Transaction
+from app.models.cash_workflows import StatementMatch
 from app.models.invoice import Invoice
 from app.models.check import Check
 from app.models.account import Account
@@ -70,8 +71,9 @@ class AccountsService:
             return None
         
         update_data = account_data.model_dump(exclude_unset=True)
-        if self._has_settlements(account_id) and any(field in update_data and update_data[field] != getattr(account, field) for field in ("balance", "currency", "account_type")):
-            raise ValueError("Accounts with settlements cannot have their balance, currency or type overwritten")
+        has_statement = self.db.query(StatementMatch.id).filter_by(account_id=account_id).first() is not None
+        if (has_statement or self._has_settlements(account_id)) and any(field in update_data and update_data[field] != getattr(account, field) for field in ("balance", "currency", "account_type", "business_id")):
+            raise ValueError("Accounts with confirmed history cannot have their balance, currency, type or business overwritten")
         for field, value in update_data.items():
             setattr(account, field, value)
         
@@ -85,8 +87,8 @@ class AccountsService:
         if not account:
             return False
         
-        if self._has_settlements(account_id):
-            raise ValueError("Accounts with settlement history cannot be deleted")
+        if self._has_settlements(account_id) or self.db.query(StatementMatch.id).filter_by(account_id=account_id).first():
+            raise ValueError("Accounts with confirmed history cannot be deleted")
         self.db.delete(account)
         self.db.commit()
         return True

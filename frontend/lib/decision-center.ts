@@ -8,16 +8,16 @@ const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => {
 }, 'Invalid calendar date')
 export const DecisionDataSchema = z.object({
   accounts: z.array(z.object({
-    id: z.number(), name: z.string(), account_type: z.string(),
+    id: z.number(), business_id: z.number().optional(), name: z.string(), account_type: z.string(),
     balance: monetaryValue, currency: z.string(), is_active: z.boolean().optional(),
   })),
   checks: z.array(z.object({
-    id: z.number(), account_id: z.number(), amount, due_date: dateKey,
+    id: z.number(), account_id: z.number(), customer_id: z.number().nullable().optional(), amount, due_date: dateKey,
     direction: z.enum(['issued', 'received']),
     status: z.enum(['pending', 'cleared', 'bounced', 'voided']), counterparty_name: z.string(),
   })),
   invoices: z.array(z.object({
-    id: z.number(), customer_id: z.number(), amount, due_date: dateKey,
+    id: z.number(), customer_id: z.number(), business_id: z.number().nullable().optional(), promise_date: dateKey.nullable().optional(), promise_note: z.string().nullable().optional(), amount, due_date: dateKey,
     paid_date: dateKey.nullable(), status: z.enum(['issued', 'paid', 'overdue', 'cancelled']),
   })),
   customers: z.array(z.object({ id: z.number(), name: z.string(), phone: z.string().nullable() })),
@@ -82,7 +82,7 @@ export type Scenario = { purchase: number; purchaseDay: number; dailyExpense: nu
 export const emptyScenario: Scenario = { purchase: 0, purchaseDay: 0, dailyExpense: 0, receiptPercent: 0, receiptDelay: 0, receiptSource: 'invoices' }
 
 export function cashTimeline(data: DecisionData, today: string, days: number, scenario: Scenario = emptyScenario) {
-  if (currencyBlocked(data)) return []
+  if (currencyBlocked(data) || cashAccounts(data).length === 0) return []
   let balance = cashAccounts(data).reduce((sum, a) => sum + a.balance, 0)
   return Array.from({ length: days }, (_, index) => {
     const date = shiftDate(today, index)
@@ -93,7 +93,7 @@ export function cashTimeline(data: DecisionData, today: string, days: number, sc
     const inflow = receiptAmount * scenario.receiptPercent / 100
     const outflow = issued.reduce((sum, c) => sum + c.amount, 0) + scenario.dailyExpense + (index === scenario.purchaseDay ? scenario.purchase : 0)
     balance += inflow - outflow
-    return { date, balance, inflow, outflow, checkIds: issued.map(c => c.id) }
+    return { date, balance, inflow, outflow, checkIds: issued.map(c => c.id), receiptIds: receiptAmount > 0 && scenario.receiptPercent > 0 ? (scenario.receiptSource === 'checks' ? received : invoices).map(entry => entry.id) : [] }
   })
 }
 
@@ -106,4 +106,14 @@ export function readiness(data: DecisionData, today: string) {
     { id: 'contacts', title: 'راه تماس مشتریان بدهکار', detail: 'برای پیگیری، شماره تماس مشتری دارای فاکتور باز لازم است.', ok: openInvoices(data.invoices).every(i => data.customers.some(c => c.id === i.customer_id && Boolean(c.phone?.trim()))), href: '/customers' },
     { id: 'receivables', title: 'مطالبات سررسیدگذشته', detail: 'مطالبات معوق در موجودی آینده قطعی محسوب نمی‌شوند.', ok: !openInvoices(data.invoices).some(i => i.due_date < today), href: '/invoices' },
   ]
+}
+
+export function scopeDecisionData(data: DecisionData, businessId: number | null): DecisionData {
+  if (businessId === null) return data
+  const accounts = data.accounts.filter(account => account.business_id === businessId)
+  const accountIds = new Set(accounts.map(account => account.id))
+  const checks = data.checks.filter(check => accountIds.has(check.account_id))
+  const invoices = data.invoices.filter(invoice => invoice.business_id === businessId)
+  const customerIds = new Set([...invoices.map(invoice => invoice.customer_id), ...checks.map(check => check.customer_id)])
+  return { accounts, checks, invoices, customers: data.customers.filter(customer => customerIds.has(customer.id)) }
 }

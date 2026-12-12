@@ -4,6 +4,7 @@ Business service for multi-business/workspace management.
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from app.models.business import Business
+from app.models.invoice import Invoice
 from app.models.account import Account
 from app.schemas.business import BusinessCreate, BusinessUpdate
 
@@ -91,6 +92,9 @@ class BusinessService:
         has_accounts = self.db.query(Account).filter(Account.business_id == business_id).first() is not None
         if has_accounts:
             return False, "Cannot delete a business that still has accounts"
+
+        if self.db.query(Invoice.id).filter_by(business_id=business_id).first():
+            return False, "Cannot delete a business that still has invoices"
 
         was_default = business.is_default
         self.db.delete(business)

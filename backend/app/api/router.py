@@ -2,7 +2,7 @@
 API router configuration.
 """
 from fastapi import APIRouter
-from app.api.v1 import auth, accounts, businesses, transactions, budgets, goals, dashboard, reports, alerts, categories, banking_messages, payments, recurring, api_keys, backup, checks, reconciliation, customers, invoices
+from app.api.v1 import auth, accounts, businesses, transactions, budgets, goals, dashboard, reports, alerts, categories, banking_messages, payments, recurring, api_keys, backup, checks, reconciliation, customers, invoices, cash_workflows
 
 api_router = APIRouter()
 
@@ -27,3 +27,5 @@ api_router.include_router(invoices.router, prefix="/invoices", tags=["invoices"]
 api_router.include_router(reconciliation.router, prefix="/reconciliation", tags=["reconciliation"])
 api_router.include_router(backup.router, prefix="/backup", tags=["backup"])
 
+
+api_router.include_router(cash_workflows.router, prefix="/cash-workflows", tags=["cash-workflows"])
