@@ -93,6 +93,37 @@ nginx starts only after the backend and frontend report healthy.
 
 `backend/.dockerignore` and `frontend/.dockerignore` keep virtualenvs, `node_modules`, `.next`, tests, and local env files out of the build context. Both images run as non-root users.
 
+### Python package index during Docker builds
+
+The backend image installs dependencies from PyPI by default. If `pip` fails with
+`No matching distribution found` even though `requirements.txt` is valid, the
+Docker build cannot reach the package index (common with restricted networks,
+VPNs, or proxies). Check connectivity from the same base image:
+
+```bash
+docker run --rm python:3.11-slim \
+  python -c "import urllib.request; print(urllib.request.urlopen('https://pypi.org/simple/fastapi/', timeout=15).status)"
+```
+
+If that fails, set a trusted mirror for the build. Either export the variables or
+add them to the root `.env`:
+
+```bash
+PIP_INDEX_URL=https://your-trusted-mirror.example/simple
+# Only needed when the mirror uses HTTP or a self-signed certificate:
+PIP_TRUSTED_HOST=your-trusted-mirror.example
+```
+
+Then rebuild:
+
+```bash
+docker compose build backend
+docker compose up -d
+```
+
+Do not use an untrusted mirror: it can serve modified packages. The build also
+uses pip retries and a 30-second timeout to tolerate slow connections.
+
 
 ## Health check
 

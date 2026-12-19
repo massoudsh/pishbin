@@ -26,6 +26,10 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        # Optional: set PIP_INDEX_URL to a trusted mirror when PyPI is unreachable.
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/personalfinance
       SECRET_KEY: ${SECRET_KEY:-dev-only-change-in-production}

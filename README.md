@@ -163,6 +163,15 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 > `NEXT_PUBLIC_API_URL` و `NEXT_PUBLIC_APP_ENV` در زمان **build** داخل باندل فرانت‌اند قرار می‌گیرند؛ بعد از تغییرشان ایمیج فرانت‌اند را دوباره build کنید.
 
+اگر build بک‌اند در مرحلهٔ `pip install` با خطای `No matching distribution found` متوقف شد، معمولاً کانتینر به PyPI دسترسی ندارد. یک mirror معتبر را در `.env` تنظیم کنید و دوباره build بگیرید:
+
+```bash
+PIP_INDEX_URL=https://your-trusted-mirror.example/simple
+docker compose build backend && docker compose up -d
+```
+
+توضیح بررسی اتصال و گزینه‌های `PIP_TRUSTED_HOST` در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
+
 جزئیات کامل (متغیرها، مایگریشن، Prisma اختیاری، health check) در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
 
 ## ساختار پروژه
