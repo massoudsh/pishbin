@@ -93,25 +93,41 @@ nginx starts only after the backend and frontend report healthy.
 
 `backend/.dockerignore` and `frontend/.dockerignore` keep virtualenvs, `node_modules`, `.next`, tests, and local env files out of the build context. Both images run as non-root users.
 
-### Python package index during Docker builds
+### Package registries during Docker builds
 
-The backend image installs dependencies from PyPI by default. If `pip` fails with
-`No matching distribution found` even though `requirements.txt` is valid, the
-Docker build cannot reach the package index (common with restricted networks,
-VPNs, or proxies). Check connectivity from the same base image:
+The backend image installs dependencies with `pip` and the frontend image runs
+`npm ci`. Both builds try the official registry first and then fall back to a
+public mirror automatically:
+
+- pip: `https://pypi.org/simple`, then `https://mirror-pypi.runflare.com/simple`
+- npm: `https://registry.npmjs.org`, then `https://mirror-npm.runflare.com`
+
+This keeps `docker compose up -d --build` working on networks where `pypi.org`
+is unreachable (common in Iran, behind restricted VPNs or proxies). Each index
+is tried in order and the build moves to the next one as soon as an attempt
+fails. npm packages are still verified against the integrity hashes in
+`package-lock.json`; Python packages are verified over TLS by pip.
+
+If `pip` fails with `No matching distribution found` even though
+`requirements.txt` is valid, the container could not reach either index. Check
+connectivity from the same base image:
 
 ```bash
 docker run --rm python:3.11-slim \
   python -c "import urllib.request; print(urllib.request.urlopen('https://pypi.org/simple/fastapi/', timeout=15).status)"
 ```
 
-If that fails, set a trusted mirror for the build. Either export the variables or
-add them to the root `.env`:
+To use your own mirror (or an internal one) instead of the built-in order, set
+these in the root `.env` or export them before building:
 
 ```bash
-PIP_INDEX_URL=https://your-trusted-mirror.example/simple
+PIP_INDEX_URL=https://your-trusted-mirror.example/simple   # tried first
+PIP_FALLBACK_INDEX_URLS=https://your-trusted-mirror.example/simple   # replaces the built-in fallback
 # Only needed when the mirror uses HTTP or a self-signed certificate:
 PIP_TRUSTED_HOST=your-trusted-mirror.example
+
+NPM_REGISTRY=https://registry.example.com
+NPM_FALLBACK_REGISTRIES=https://registry.example.com
 ```
 
 Then rebuild:
@@ -121,8 +137,10 @@ docker compose build backend
 docker compose up -d
 ```
 
-Do not use an untrusted mirror: it can serve modified packages. The build also
-uses pip retries and a 30-second timeout to tolerate slow connections.
+Setting `PIP_INDEX_URL` alone tries your mirror first and only falls back to the
+public mirror if it fails. Setting `PIP_FALLBACK_INDEX_URLS` and
+`NPM_FALLBACK_REGISTRIES` to the same internal registry avoids any public mirror.
+Do not use an untrusted mirror: it can serve modified packages.
 
 
 ## Health check
