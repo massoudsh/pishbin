@@ -3,7 +3,30 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --ignore-scripts --no-audit --no-fund
+# Try npm's registry first and fall back to a public mirror when it is
+# unreachable. The lockfile integrity hashes still verify every package.
+# Override NPM_REGISTRY / NPM_FALLBACK_REGISTRIES (comma-separated) as needed.
+ARG NPM_REGISTRY
+ARG NPM_FALLBACK_REGISTRIES
+RUN set -eu; \
+    primary="${NPM_REGISTRY:-https://registry.npmjs.org}"; \
+    fallbacks="${NPM_FALLBACK_REGISTRIES:-https://mirror-npm.runflare.com}"; \
+    registries="$primary $(printf '%s' "$fallbacks" | tr ',' ' ')"; \
+    seen=""; installed=0; \
+    for registry in $registries; do \
+        case " $seen " in *" $registry "*) continue ;; esac; \
+        seen="$seen $registry"; \
+        echo ">> npm ci using $registry"; \
+        if npm ci --ignore-scripts --no-audit --no-fund --registry="$registry"; then \
+            installed=1; \
+            break; \
+        fi; \
+        echo ">> WARNING: npm ci from $registry failed; trying next registry" >&2; \
+    done; \
+    if [ "$installed" -ne 1 ]; then \
+        echo ">> ERROR: npm ci failed for all registries:$seen" >&2; \
+        exit 1; \
+    fi
 
 FROM node:20-alpine AS builder
 WORKDIR /app

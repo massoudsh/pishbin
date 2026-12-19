@@ -163,6 +163,18 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
 > `NEXT_PUBLIC_API_URL` و `NEXT_PUBLIC_APP_ENV` در زمان **build** داخل باندل فرانت‌اند قرار می‌گیرند؛ بعد از تغییرشان ایمیج فرانت‌اند را دوباره build کنید.
 
+بیلد بک‌اند با `pip` و بیلد فرانت‌اند با `npm ci` ابتدا رجیستری رسمی را امتحان می‌کنند و اگر در دسترس نبود، خودکار سراغ mirror عمومی می‌روند (pip: `pypi.org` و سپس `mirror-pypi.runflare.com`؛ npm: `registry.npmjs.org` و سپس `mirror-npm.runflare.com`). بنابراین روی شبکه‌هایی که `pypi.org` در دسترس نیست، `docker compose up -d --build` بدون تنظیم اضافه کار می‌کند. اگر ترتیب دیگری می‌خواهید یا mirror داخلی دارید، در `.env` تنظیم کنید:
+
+```bash
+PIP_INDEX_URL=https://your-trusted-mirror.example/simple          # اول امتحان می‌شود
+PIP_FALLBACK_INDEX_URLS=https://your-trusted-mirror.example/simple # جایگزین fallback پیش‌فرض
+NPM_REGISTRY=https://registry.example.com
+NPM_FALLBACK_REGISTRIES=https://registry.example.com
+docker compose build backend && docker compose up -d
+```
+
+اگر هر دو رجیستری در دسترس نباشند، خروجی بیلد آدرس‌هایی را که امتحان شده نشان می‌دهد. توضیح بررسی اتصال و گزینه‌های `PIP_TRUSTED_HOST` در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
+
 جزئیات کامل (متغیرها، مایگریشن، Prisma اختیاری، health check) در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
 
 ## ساختار پروژه
