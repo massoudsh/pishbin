@@ -31,9 +31,9 @@ export function KpiStripExact({ kpis }: KpiStripExactProps) {
             <span className="text-sm font-medium text-muted-foreground">{fa.dashboard.todayBalance}</span>
             <div className="flex items-center gap-1">
               <span className="text-muted-foreground hover:text-muted-foreground" aria-label="Toggle visibility">
-                <svg className="w-4 h-4" fill="none" viewBox="0 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
               </span>
-              <span className="text-muted-foreground" aria-hidden><svg className="w-4 h-4" fill="none" viewBox="0 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg></span>
+              <span className="text-muted-foreground" aria-hidden><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg></span>
             </div>
           </div>
           <p className="text-2xl font-semibold text-foreground">{formatCurrency(cashVal)}</p>
@@ -46,7 +46,7 @@ export function KpiStripExact({ kpis }: KpiStripExactProps) {
         >
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-sm font-medium text-muted-foreground">{fa.dashboard.operatingBurn}</span>
-            <span className="text-muted-foreground" aria-hidden><svg className="w-4 h-4" fill="none" viewBox="0 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg></span>
+            <span className="text-muted-foreground" aria-hidden><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg></span>
           </div>
           <p className="text-2xl font-semibold text-warning">{burnVal > 0 ? `(${formatCurrency(burnVal)})` : formatCurrency(0)}</p>
         </button>
@@ -59,8 +59,8 @@ export function KpiStripExact({ kpis }: KpiStripExactProps) {
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-sm font-medium text-muted-foreground">{fa.dashboard.runwayRunRate}</span>
             <div className="flex items-center gap-1">
-              <span className="text-muted-foreground hover:text-muted-foreground" aria-label="Help"><svg className="w-4 h-4" fill="none" viewBox="0 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 0 0118 0z" /></svg></span>
-              <span className="text-muted-foreground" aria-hidden><svg className="w-4 h-4" fill="none" viewBox="0 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg></span>
+              <span className="text-muted-foreground hover:text-muted-foreground" aria-label="Help"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 0 0118 0z" /></svg></span>
+              <span className="text-muted-foreground" aria-hidden><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg></span>
             </div>
           </div>
           <p className="text-2xl font-semibold text-foreground">{runwayLabel}</p>

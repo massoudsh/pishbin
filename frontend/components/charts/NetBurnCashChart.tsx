@@ -36,7 +36,7 @@ export default function NetBurnCashChart({ data, cashBalance }: NetBurnCashChart
   return (
     <ResponsiveContainer width="100%" height={280}>
       <ComposedChart data={series}>
-        <CartesianGrid strokeDasharray="3" className="stroke-gray-200 dark:stroke-gray-700" />
+        <CartesianGrid strokeDasharray="3 3" className="stroke-gray-200 dark:stroke-gray-700" />
         <XAxis dataKey="name" className="text-xs" />
         <YAxis yAxisId="left" tickFormatter={(v) => `${new Intl.NumberFormat('fa-IR').format(v / 1000)}ه`} />
         <YAxis yAxisId="right" orientation="right" tickFormatter={(v) => `${new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(v / 1e6)}م`} />

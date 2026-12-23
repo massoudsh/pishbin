@@ -38,7 +38,7 @@ export default function NetBurnCashChartExact({ data, cashBalance }: NetBurnCash
   return (
     <ResponsiveContainer width="100%" height={280}>
       <ComposedChart data={series} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3" stroke="#374151" />
+        <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
         <XAxis dataKey="name" tick={{ fill: '#9ca3af', fontSize: 12 }} />
         <YAxis yAxisId="left" tick={{ fill: '#9ca3af', fontSize: 11 }} tickFormatter={(v) => `(${new Intl.NumberFormat('fa-IR').format(Math.abs(v) / 1000)}ه)`} />
         <YAxis yAxisId="right" orientation="right" tick={{ fill: '#9ca3af', fontSize: 11 }} tickFormatter={(v) => `${new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 }).format(v / 1e6)}م`} />
