@@ -66,7 +66,7 @@ async def create_check(
     service = CheckService(db)
     check = service.create_check(check_data, current_user.id)
     if not check:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account or customer not found")
     return check
 
 
@@ -88,7 +88,7 @@ async def update_check(
         db.rollback()
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     if not check:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account not found")
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Account or customer not found")
     return check
 
 

@@ -459,6 +459,7 @@ export class ApiClient {
     return response.data as Array<{
       id: number;
       account_id: number;
+      customer_id: number | null;
       direction: 'issued' | 'received';
       counterparty_name: string;
       amount: number;
@@ -475,6 +476,7 @@ export class ApiClient {
 
   async createCheck(data: {
     account_id: number;
+    customer_id?: number;
     direction: 'issued' | 'received';
     counterparty_name: string;
     amount: number;
@@ -488,7 +490,7 @@ export class ApiClient {
     return response.data;
   }
 
-  async updateCheck(id: number, data: Partial<{ status: string; direction: string; counterparty_name: string; amount: number; bank_name: string; check_number: string; sayad_id: string; due_date: string; description: string }>) {
+  async updateCheck(id: number, data: Partial<{ account_id: number; customer_id: number | null; status: string; direction: string; counterparty_name: string; amount: number; bank_name: string; check_number: string; sayad_id: string; due_date: string; description: string }>) {
     const response = await this.client.put(`/checks/${id}`, data);
     return response.data;
   }
@@ -560,6 +562,9 @@ export class ApiClient {
     return response.data as Array<{
       id: number;
       customer_id: number;
+      business_id: number | null;
+      promise_date: string | null;
+      promise_note: string | null;
       amount: number;
       issue_date: string;
       due_date: string;

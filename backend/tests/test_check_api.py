@@ -166,3 +166,42 @@ def test_cash_flow_forecast_includes_pending_checks(client: TestClient):
     assert data["total_inflow"] == 3000000.0
     assert data["total_outflow"] == 1000000.0
     assert data["net"] == 2000000.0
+
+
+def test_check_rejects_customer_owned_by_another_user(client: TestClient):
+    """A cheque cannot be linked to a customer that belongs to a different user."""
+    token = _register_and_login(client, "checkcust", "checkcust@example.com")
+    headers = _auth_headers(token)
+    account_id = _create_account(client, headers)
+
+    other_token = _register_and_login(client, "checkcustother", "checkcustother@example.com")
+    other_headers = _auth_headers(other_token)
+    foreign_customer_id = client.post(
+        f"{API}/customers/", json={"name": "مشتری کاربر دیگر"}, headers=other_headers
+    ).json()["id"]
+
+    payload = {
+        "account_id": account_id,
+        "customer_id": foreign_customer_id,
+        "direction": "received",
+        "counterparty_name": "مشتری",
+        "amount": "1000000",
+        "due_date": date.today().isoformat(),
+    }
+    resp = client.post(f"{API}/checks/", json=payload, headers=headers)
+    assert resp.status_code == 404, resp.text
+    assert client.get(f"{API}/checks/", headers=headers).json() == []
+
+    own_customer_id = client.post(f"{API}/customers/", json={"name": "مشتری خودم"}, headers=headers).json()["id"]
+    created = client.post(
+        f"{API}/checks/", json={**payload, "customer_id": own_customer_id}, headers=headers
+    )
+    assert created.status_code == 201, created.text
+    check_id = created.json()["id"]
+
+    resp = client.put(
+        f"{API}/checks/{check_id}", json={"customer_id": foreign_customer_id}, headers=headers
+    )
+    assert resp.status_code == 400, resp.text
+    listed = client.get(f"{API}/checks/", headers=headers).json()
+    assert listed[0]["customer_id"] == own_customer_id
