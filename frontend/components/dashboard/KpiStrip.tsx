@@ -56,7 +56,7 @@ function MiniSparkline({ data }: { data: number[] }) {
     })
     .join(' ')
   return (
-    <svg width={w} height={h} className="text-primary-500" aria-hidden>
+    <svg width={w} height={h} className="text-accent" aria-hidden>
       <polyline
         fill="none"
         stroke="currentColor"
@@ -89,18 +89,18 @@ export function KpiStrip({ kpis, onDrillDown }: KpiStripProps) {
               key={key}
               type="button"
               onClick={click}
-              className="text-left rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="text-left rounded-xl border border-border bg-surface p-4 hover:bg-muted dark:hover:bg-surface/50 transition focus:outline-none focus:ring-2 focus:ring-accent/40"
             >
               <div className="flex items-center justify-between gap-1 mb-1">
-                <span className="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">
+                <span className="text-xs font-medium text-muted-foreground truncate">
                   {cfg.label}
                 </span>
-                <span className="text-gray-400 dark:text-gray-500" aria-hidden>
+                <span className="text-muted-foreground" aria-hidden>
                   {trend === 'up' && '↑'}
                   {trend === 'down' && '↓'}
                 </span>
               </div>
-              <p className="text-lg font-semibold text-gray-900 dark:text-white truncate">
+              <p className="text-lg font-semibold text-foreground truncate">
                 {key === 'runway_months' && value != null && !Number.isNaN(Number(value))
                   ? `${formatNumber(Math.floor(Number(value)))} ${fa.dashboard.months}`
                   : formatValue(key, value)}
@@ -122,20 +122,20 @@ export function KpiStrip({ kpis, onDrillDown }: KpiStripProps) {
           aria-labelledby="drilldown-title"
         >
           <div
-            className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full mx-4 p-6"
+            className="bg-surface rounded-xl shadow-xl max-w-md w-full mx-4 p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="drilldown-title" className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            <h2 id="drilldown-title" className="text-lg font-semibold text-foreground mb-2">
               {KPI_CONFIG[openKey as keyof FounderKpis]?.label ?? openKey}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+            <p className="text-sm text-muted-foreground mb-4">
               Detailed breakdown and history for this metric. Link to Reports and Transactions coming next.
             </p>
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => setOpenKey(null)}
-                className="px-4 py-2 rounded-md bg-primary-600 text-white hover:bg-primary-700 text-sm font-medium"
+                className="px-4 py-2 rounded-md bg-accent text-accent-foreground hover:bg-accent text-sm font-medium"
               >
                 Close
               </button>

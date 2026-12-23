@@ -29,21 +29,21 @@ export function BudgetAlerts() {
   if (loading || alerts.length === 0) return null
 
   return (
-    <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-      <h3 className="text-sm font-semibold text-amber-900 mb-2">Budget alerts</h3>
+    <div className="mb-6 rounded-xl border border-warning/40 bg-warning-surface p-4">
+      <h3 className="text-sm font-semibold text-warning mb-2">Budget alerts</h3>
       <ul className="space-y-2">
         {alerts.map((a) => (
           <li key={a.budget_id} className="flex items-center justify-between text-sm">
-            <Link href="/budgets" className="font-medium text-amber-900 hover:underline">
+            <Link href="/budgets" className="font-medium text-warning hover:underline">
               {a.budget_name}
             </Link>
-            <span className={a.alert_type === 'critical' ? 'text-red-700 font-medium' : 'text-amber-800'}>
+            <span className={a.alert_type === 'critical' ? 'text-destructive font-medium' : 'text-warning'}>
               {formatCurrency(a.spent)} / {formatCurrency(a.budget_amount)} ({formatNumber(Math.round(a.percentage))}٪)
             </span>
           </li>
         ))}
       </ul>
-      <Link href="/budgets" className="mt-2 inline-block text-sm font-medium text-amber-800 hover:text-amber-900">
+      <Link href="/budgets" className="mt-2 inline-block text-sm font-medium text-warning hover:text-warning">
         View budgets →
       </Link>
     </div>

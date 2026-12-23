@@ -79,7 +79,7 @@ export default function ReportsPage() {
             </Button>
           </div>
           {exportError && (
-            <p className="mb-4 text-sm text-red-600 dark:text-red-400">{exportError}</p>
+            <p className="mb-4 text-sm text-destructive">{exportError}</p>
           )}
 
           {loading ? (
@@ -89,11 +89,11 @@ export default function ReportsPage() {
           ) : (
             <div className="space-y-6">
               {insights && (
-                <div className="card p-6 bg-emerald-50/50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800">
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">بینش هزینه</h3>
-                  <p className="text-gray-700 dark:text-gray-300">{insights.narrative}</p>
+                <div className="card p-6 border-success/25 bg-success/10">
+                  <h3 className="text-lg font-medium text-foreground mb-2">بینش هزینه</h3>
+                  <p className="text-foreground">{insights.narrative}</p>
                   {insights.expense_change_pct !== 0 && (
-                    <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                    <p className="mt-2 text-sm font-medium text-success">
                       تغییر نسبت به ماه قبل: {new Intl.NumberFormat('fa-IR', { signDisplay: 'always', maximumFractionDigits: 1 }).format(insights.expense_change_pct)}٪
                     </p>
                   )}
@@ -101,19 +101,19 @@ export default function ReportsPage() {
               )}
               {incomeVsExpenses && (
                 <div className="card p-6">
-                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">{fa.reports.incomeVsExpenses}</h3>
+                  <h3 className="text-lg font-medium text-foreground mb-4">{fa.reports.incomeVsExpenses}</h3>
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{fa.reports.income}</p>
+                      <p className="text-sm text-muted-foreground">{fa.reports.income}</p>
                       <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatCurrency(incomeVsExpenses.income)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{fa.reports.expenses}</p>
-                      <p className="text-xl font-bold text-red-600 dark:text-red-400">{formatCurrency(incomeVsExpenses.expenses)}</p>
+                      <p className="text-sm text-muted-foreground">{fa.reports.expenses}</p>
+                      <p className="text-xl font-bold text-destructive">{formatCurrency(incomeVsExpenses.expenses)}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-gray-500 dark:text-gray-400">{fa.reports.net}</p>
-                      <p className={`text-xl font-bold ${incomeVsExpenses.net >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                      <p className="text-sm text-muted-foreground">{fa.reports.net}</p>
+                      <p className={`text-xl font-bold ${incomeVsExpenses.net >= 0 ? 'text-green-600 dark:text-green-400' : 'text-destructive'}`}>
                         {formatCurrency(incomeVsExpenses.net)}
                       </p>
                     </div>
@@ -122,15 +122,15 @@ export default function ReportsPage() {
               )}
 
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">{fa.reports.expensesByCategory}</h3>
+                <h3 className="text-lg font-medium text-foreground mb-4">{fa.reports.expensesByCategory}</h3>
                 {expensesByCategory.length === 0 ? (
-                  <p className="text-gray-500 dark:text-gray-400">{fa.reports.noExpenseData}</p>
+                  <p className="text-muted-foreground">{fa.reports.noExpenseData}</p>
                 ) : (
-                  <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+                  <ul className="divide-y divide-border">
                     {expensesByCategory.map((item, index) => (
                       <li key={index} className="py-3 flex justify-between">
-                        <span className="text-gray-900 dark:text-white">دسته {item.category_id ?? 'بدون دسته'}</span>
-                        <span className="font-medium text-gray-900 dark:text-white">{formatCurrency(item.total)}</span>
+                        <span className="text-foreground">دسته {item.category_id ?? 'بدون دسته'}</span>
+                        <span className="font-medium text-foreground">{formatCurrency(item.total)}</span>
                       </li>
                     ))}
                   </ul>

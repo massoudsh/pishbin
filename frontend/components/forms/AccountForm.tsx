@@ -117,7 +117,7 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">
+        <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive" role="alert">
           {error}
         </div>
       )}
@@ -133,7 +133,7 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
         </div>
       )}
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="name" className="block text-sm font-medium text-foreground">
           Name
         </label>
         <input
@@ -142,20 +142,20 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
           type="text"
           required
           maxLength={100}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.name}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="account_type" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="account_type" className="block text-sm font-medium text-foreground">
           Type
         </label>
         <select
           id="account_type"
           name="account_type"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.account_type}
           onChange={handleChange}
         >
@@ -167,7 +167,7 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
         </select>
       </div>
       <div>
-        <label htmlFor="balance" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="balance" className="block text-sm font-medium text-foreground">
           Initial balance
         </label>
         <input
@@ -175,13 +175,13 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
           name="balance"
           type="number"
           step="0.01"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.balance}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="currency" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="currency" className="block text-sm font-medium text-foreground">
           Currency
         </label>
         <input
@@ -190,13 +190,13 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
           type="text"
           maxLength={3}
           placeholder="IRT"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm uppercase"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm uppercase"
           value={formData.currency}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="description" className="block text-sm font-medium text-foreground">
           Description (optional)
         </label>
         <textarea
@@ -204,7 +204,7 @@ export default function AccountForm({ account, onSuccess, onCancel }: AccountFor
           name="description"
           rows={2}
           maxLength={500}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.description}
           onChange={handleChange}
         />

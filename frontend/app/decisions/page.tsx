@@ -181,7 +181,7 @@ export default function DecisionsPage() {
                       </select>
                       <Badge variant="outline">تمام مبالغ: تومان</Badge>
                     </div>
-                    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+                    <div className="rounded-2xl border border-warning/40 bg-warning-surface p-4 text-sm leading-7 text-warning border-warning/40 bg-warning-surface text-warning">
                       {blocked ? 'محاسبه متوقف است: یک حساب نقدی تومانی لازم است و حساب ارزی یا چک متصل به حساب نامعتبر باید بررسی شود.' : 'این برنامه بر اساس تعهدات ثبت‌شده است، نه پیش‌بینی هوش مصنوعی. درآمد احتمالی، هزینه روزمره، اقساط و تراکنش تکرارشونده در پایه لحاظ نشده‌اند. چک صادره معوق یا برگشتی یک‌بار از مانده امروز کنار گذاشته می‌شود تا زمان ثبت تسویه.'}
                     </div>
                   </>
@@ -192,7 +192,7 @@ export default function DecisionsPage() {
                     <CardHeader className="gap-3"><CardTitle>برنامه روزانه پرداخت</CardTitle><CardDescription>موجودی پایان روز پس از کسر چک‌های صادره؛ فاکتور و چک دریافتی فقط در سناریوی انتخابی وارد می‌شوند.</CardDescription><div><Button variant="outline" size="sm" onClick={exportCalendar}>دریافت برنامه CSV</Button></div></CardHeader>
                     <CardContent><CashFlowChart baseline={baseline} /><div className="mt-4 max-h-[460px] overflow-auto rounded-xl border border-border" role="region" aria-label="جدول برنامه روزانه" tabIndex={0}>
                       <table className="financial-table min-w-[460px] text-sm"><caption className="sr-only">برنامه روزانه تعهدات نقدی به تومان</caption><thead className="bg-muted"><tr>{['روز', 'تعهد پرداخت', 'مانده پایان روز', 'سند'].map(label => <th key={label} scope="col" className="p-3 text-start">{label}</th>)}</tr></thead><tbody>
-                        {baseline.map(day => <tr key={day.date} className={`border-t border-border ${day.balance < 0 ? 'bg-red-50 dark:bg-red-950/20' : ''}`}>
+                        {baseline.map(day => <tr key={day.date} className={`border-t border-border ${day.balance < 0 ? 'bg-destructive/10' : ''}`}>
                           <td className="p-3 whitespace-nowrap">{formatDate(`${day.date}T12:00:00Z`)}</td><td className="p-3">{formatCurrency(day.outflow)}</td><td className="p-3 font-semibold">{formatCurrency(day.balance)}{day.balance < 0 && <span className="block text-xs text-destructive">کسری</span>}</td><td className="p-3">{day.checkIds.map(id => <Link className="me-2 text-accent underline" key={id} href={`/checks#check-${id}`}>چک {formatNumber(id)}</Link>)}</td>
                         </tr>)}
                       </tbody></table>
@@ -214,7 +214,7 @@ export default function DecisionsPage() {
                         <option value="checks">فقط چک‌های دریافتی در جریان</option>
                       </select>
                     </label>
-                    <label htmlFor="receipt-percent" className="block">سهم فرضی وصول منبع انتخابی: {formatNumber(scenario.receiptPercent)}٪<input id="receipt-percent" className="mt-3 w-full accent-emerald-600" type="range" min="0" max="100" step="10" value={scenario.receiptPercent} onChange={e => updateScenario('receiptPercent', e.target.value, 100)} /></label>
+                    <label htmlFor="receipt-percent" className="block">سهم فرضی وصول منبع انتخابی: {formatNumber(scenario.receiptPercent)}٪<input id="receipt-percent" className="mt-3 w-full accent-accent" type="range" min="0" max="100" step="10" value={scenario.receiptPercent} onChange={e => updateScenario('receiptPercent', e.target.value, 100)} /></label>
                     <p className="text-sm leading-7 text-muted-foreground">درصد وصول، فرض شماست نه احتمال آماری. برای جلوگیری از جمع‌زدن دوباره یک طلب، فقط منبع انتخابی وارد سناریو می‌شود؛ فاکتورها و چک‌ها با هم جمع نمی‌شوند و مطالبات منبع دیگر لحاظ نمی‌شوند. این انتخاب تطبیق خودکار اسناد یا مجوز تسویه دوباره نیست. مطالبات معوق وارد سناریو نمی‌شوند. فاکتورهای فعلی بر مبنای تومان در نظر گرفته می‌شوند.</p>
                     <div aria-live="polite" className="grid gap-3 sm:grid-cols-2">
                       <Stat label="مانده پایان بازه / پایه" value={formatCurrency(baseline[baseline.length - 1].balance)} />
@@ -284,7 +284,7 @@ export default function DecisionsPage() {
                         {day.checkIds.map(id => <Link className="ms-2 underline" key={id} href={`/checks#check-${id}`}>چک صادره {formatNumber(id)}</Link>)}
                         {day.receiptIds.map(id => <Link className="ms-2 underline" key={id} href={weekSource === 'checks' ? `/checks#check-${id}` : `/invoices#invoice-${id}`}>{weekSource === 'checks' ? 'چک دریافتی' : 'فاکتور'} {formatNumber(id)}</Link>)}
                       </li>)}</ul></details>)}
-                      {business === null ? <p className="text-sm">برای ذخیره کارنامه، یک کسب‌وکار انتخاب کنید.</p> : <ForecastScorecard key={business} business={business} start={shiftDate(today, 1)} source={weekSource} days={[...weeks[0].days.slice(1), weeks[1].days[0]].map(day => ({ day: day.date, inflow: day.inflow, outflow: day.outflow }))} />}
+                      {business === null ? <p className="text-sm">برای ذخیره کارنامه، یک کسب‌وکار انتخاب کنید.</p> : <ForecastScorecard key={business} business={business} start={shiftDate(today, 1)} source={weekSource} days={weeks.flatMap(week => week.days).slice(1, 8).map(day => ({ day: day.date, inflow: day.inflow, outflow: day.outflow }))} />}
                     </>}
                   </CardContent></Card>
                 )}

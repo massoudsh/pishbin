@@ -106,17 +106,17 @@ export default function BudgetsPage() {
                     <CardContent className="p-6">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h3 className="text-lg font-medium text-gray-900 dark:text-white">{budget.name}</h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400 capitalize mt-1">{budget.period}</p>
-                        <p className="text-lg font-medium text-gray-900 dark:text-white mt-2">{formatCurrency(budget.amount)} {fa.budgets.budget}</p>
+                        <h3 className="text-lg font-medium text-foreground">{budget.name}</h3>
+                        <p className="text-sm text-muted-foreground capitalize mt-1">{budget.period}</p>
+                        <p className="text-lg font-medium text-foreground mt-2">{formatCurrency(budget.amount)} {fa.budgets.budget}</p>
                         {typeof spent === 'number' && (
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                          <p className="text-sm text-muted-foreground mt-1">
                             {fa.budgets.spent}: {formatCurrency(spent)} · {fa.budgets.remaining}: {formatCurrency(remaining)}
                           </p>
                         )}
-                        <div className="mt-2 w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                        <div className="mt-2 w-full bg-muted bg-surface rounded-full h-2">
                           <div
-                            className={`h-2 rounded-full ${pct > 100 ? 'bg-red-500' : 'bg-primary-500'}`}
+                            className={`h-2 rounded-full ${pct > 100 ? 'bg-destructive' : 'bg-accent'}`}
                             style={{ width: `${Math.min(pct, 100)}%` }}
                           />
                         </div>
@@ -125,7 +125,7 @@ export default function BudgetsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(budget)}
-                          className="text-sm text-primary-600 dark:text-primary-400 hover:text-primary-700 font-medium"
+                          className="text-sm text-accent  hover:text-accent font-medium"
                         >
                           {fa.common.edit}
                         </button>
@@ -133,7 +133,7 @@ export default function BudgetsPage() {
                           type="button"
                           onClick={() => handleDeleteClick(budget)}
                           disabled={deletingId === budget.id}
-                          className="text-sm text-red-600 dark:text-red-400 hover:text-red-700 font-medium disabled:opacity-50"
+                          className="text-sm text-destructive hover:text-destructive font-medium disabled:opacity-50"
                         >
                           {deletingId === budget.id ? fa.common.deleting : fa.common.delete}
                         </button>
@@ -158,7 +158,7 @@ export default function BudgetsPage() {
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" aria-modal="true" role="dialog">
           <div className="card-elevated max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h3 className="text-lg font-semibold text-foreground mb-4">
               {editingBudget ? fa.budgets.editBudget : fa.budgets.newBudget}
             </h3>
             <BudgetForm

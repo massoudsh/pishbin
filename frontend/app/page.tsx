@@ -57,7 +57,7 @@ const steps = [
 
 function FeatureIcon({ index }: { index: number }) {
   const paths = [
-    'M4 18h16M7 14l3-4 3 3 4-6',
+ 'M4 18h16M7 14l3-4 3 4-6',
     'M5 7h14v10H5zM9 17v3M15 17v3',
     'M6 6h12M6 12h8M6 18h5M17 9l2 2 3-3',
     'M4 6h16M4 12h16M4 18h16M8 4v4M14 10v4M18 16v4',
@@ -65,7 +65,7 @@ function FeatureIcon({ index }: { index: number }) {
     'M12 3l7 4v5c0 4-3 7-7 9-4-2-7-5-7-9V7z',
   ]
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={paths[index % paths.length]} />
     </svg>
   )

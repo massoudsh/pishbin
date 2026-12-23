@@ -110,7 +110,7 @@ export default function AccountsPage() {
                         <Button size="sm" variant="ghost" onClick={() => openEdit(account)} className="text-accent">
                           {fa.common.edit}
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={() => handleDeleteClick(account)} disabled={deletingId === account.id} className="text-red-600 dark:text-red-400">
+                        <Button size="sm" variant="ghost" onClick={() => handleDeleteClick(account)} disabled={deletingId === account.id} className="text-destructive">
                           {deletingId === account.id ? fa.common.deleting : fa.common.delete}
                         </Button>
                       </div>
@@ -133,7 +133,7 @@ export default function AccountsPage() {
       {formOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" aria-modal="true" role="dialog">
           <div className="card-elevated max-w-md w-full p-6">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+            <h3 className="text-lg font-semibold text-foreground mb-4">
               {editingAccount ? fa.accounts.editAccount : fa.accounts.newAccount}
             </h3>
             <AccountForm

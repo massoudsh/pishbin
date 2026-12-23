@@ -169,7 +169,7 @@ export default function TransactionForm({ accounts, categories = [], transaction
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-3 text-sm text-red-700 dark:text-red-300" role="alert">
+        <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive" role="alert">
           {error}
           {duplicateDetail && (
             <div className="mt-2">
@@ -181,14 +181,14 @@ export default function TransactionForm({ accounts, categories = [], transaction
         </div>
       )}
       <div>
-        <label htmlFor="account_id" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="account_id" className="block text-sm font-medium text-foreground">
           Account
         </label>
         <select
           id="account_id"
           name="account_id"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.account_id}
           onChange={handleChange}
         >
@@ -204,14 +204,14 @@ export default function TransactionForm({ accounts, categories = [], transaction
         </select>
       </div>
       <div>
-        <label htmlFor="transaction_type" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="transaction_type" className="block text-sm font-medium text-foreground">
           Type
         </label>
         <select
           id="transaction_type"
           name="transaction_type"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.transaction_type}
           onChange={handleChange}
         >
@@ -224,13 +224,13 @@ export default function TransactionForm({ accounts, categories = [], transaction
       </div>
       {categories.length > 0 && (
         <div>
-          <label htmlFor="category_id" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="category_id" className="block text-sm font-medium text-foreground">
             Category (for costs / income)
           </label>
           <select
             id="category_id"
             name="category_id"
-            className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+            className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
             value={formData.category_id === '' ? '' : formData.category_id}
             onChange={handleChange}
           >
@@ -244,7 +244,7 @@ export default function TransactionForm({ accounts, categories = [], transaction
         </div>
       )}
       <div>
-        <label htmlFor="amount" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="amount" className="block text-sm font-medium text-foreground">
           Amount
         </label>
         <input
@@ -254,13 +254,13 @@ export default function TransactionForm({ accounts, categories = [], transaction
           step="0.01"
           min="0.01"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.amount || ''}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="date" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="date" className="block text-sm font-medium text-foreground">
           Date & time
         </label>
         <input
@@ -268,13 +268,13 @@ export default function TransactionForm({ accounts, categories = [], transaction
           name="date"
           type="datetime-local"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.date}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="description" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="description" className="block text-sm font-medium text-foreground">
           Description (optional)
         </label>
         <input
@@ -282,13 +282,13 @@ export default function TransactionForm({ accounts, categories = [], transaction
           name="description"
           type="text"
           maxLength={500}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.description}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="notes" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="notes" className="block text-sm font-medium text-foreground">
           Notes (optional)
         </label>
         <textarea
@@ -296,7 +296,7 @@ export default function TransactionForm({ accounts, categories = [], transaction
           name="notes"
           rows={2}
           maxLength={1000}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.notes}
           onChange={handleChange}
         />

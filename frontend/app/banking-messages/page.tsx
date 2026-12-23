@@ -119,25 +119,25 @@ export default function BankingMessagesPage() {
       <main className="max-w-4xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <h1 className="text-2xl font-bold text-foreground">Banking messages</h1>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-foreground mt-1">
             Paste a bank SMS or notification. We parse amount, date and description and suggest a cost category based on the content.
           </p>
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <label htmlFor="raw" className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="bg-surface rounded-xl shadow-sm border border-border p-5">
+            <label htmlFor="raw" className="block text-sm font-medium text-foreground mb-2">
               Paste message
             </label>
             <textarea
               id="raw"
               rows={4}
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+              className="w-full rounded-md border border-border px-3 py-2 text-sm"
               placeholder="e.g. Your a/c XX1234 debited with INR 500 on 15/01/2024. UPI-Swiggy. Avl bal: INR 10,000."
               value={rawText}
               onChange={(e) => setRawText(e.target.value)}
             />
-            {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+            {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <Button onClick={handleParse} disabled={loading || !rawText.trim()}>
                 {loading ? 'Parsing...' : 'Parse & suggest category'}
@@ -149,49 +149,49 @@ export default function BankingMessagesPage() {
           </div>
 
           {parsed && (
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-              <h2 className="text-base font-semibold text-gray-900 mb-3">Parsed result</h2>
+            <div className="bg-surface rounded-xl shadow-sm border border-border p-5">
+              <h2 className="text-base font-semibold text-foreground mb-3">Parsed result</h2>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                 {parsed.amount != null && (
                   <>
-                    <dt className="text-gray-500">Amount</dt>
+                    <dt className="text-muted-foreground">Amount</dt>
                     <dd className="font-medium">{formatCurrency(parsed.amount)}</dd>
                   </>
                 )}
                 {parsed.date && (
                   <>
-                    <dt className="text-gray-500">Date</dt>
+                    <dt className="text-muted-foreground">Date</dt>
                     <dd>{new Date(parsed.date).toLocaleDateString('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' })}</dd>
                   </>
                 )}
                 {parsed.description && (
                   <>
-                    <dt className="text-gray-500">Description</dt>
+                    <dt className="text-muted-foreground">Description</dt>
                     <dd className="break-words">{parsed.description}</dd>
                   </>
                 )}
-                <dt className="text-gray-500">Type</dt>
+                <dt className="text-muted-foreground">Type</dt>
                 <dd className="capitalize">{parsed.transaction_type}</dd>
                 {parsed.suggested_category_name && (
                   <>
-                    <dt className="text-gray-500">Suggested category</dt>
-                    <dd className="font-medium text-primary-700">{parsed.suggested_category_name}</dd>
+                    <dt className="text-muted-foreground">Suggested category</dt>
+                    <dd className="font-medium text-accent">{parsed.suggested_category_name}</dd>
                   </>
                 )}
               </dl>
             </div>
           )}
 
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <h2 className="text-base font-semibold text-gray-900 mb-3">Saved messages</h2>
-            <p className="text-sm text-gray-500 mb-3">
+          <div className="bg-surface rounded-xl shadow-sm border border-border p-5">
+            <h2 className="text-base font-semibold text-foreground mb-3">Saved messages</h2>
+            <p className="text-sm text-muted-foreground mb-3">
               Create a transaction from a saved message. Select account and optionally override the suggested category.
             </p>
             <div className="mb-4 flex flex-wrap gap-2 items-center">
               <select
                 value={createAccountId}
                 onChange={(e) => setCreateAccountId(e.target.value === '' ? '' : Number(e.target.value))}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-md border border-border px-3 py-1.5 text-sm"
               >
                 <option value="">Select account</option>
                 {accounts.map((a) => (
@@ -201,7 +201,7 @@ export default function BankingMessagesPage() {
               <select
                 value={createCategoryId}
                 onChange={(e) => setCreateCategoryId(e.target.value === '' ? '' : Number(e.target.value))}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm"
+                className="rounded-md border border-border px-3 py-1.5 text-sm"
               >
                 <option value="">Use suggested</option>
                 {categories.map((c) => (
@@ -210,16 +210,16 @@ export default function BankingMessagesPage() {
               </select>
             </div>
             {messages.length === 0 ? (
-              <p className="text-sm text-gray-500">No messages yet. Parse and save one above.</p>
+              <p className="text-sm text-muted-foreground">No messages yet. Parse and save one above.</p>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-border">
                 {messages.map((m) => (
                   <li key={m.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-gray-900 truncate">
+                      <p className="text-sm font-medium text-foreground truncate">
                         {m.parsed_description || m.raw_text.slice(0, 60)}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {m.parsed_amount != null && formatCurrency(m.parsed_amount)}
                         {m.transaction_id != null && ' · Transaction created'}
                       </p>
@@ -228,7 +228,7 @@ export default function BankingMessagesPage() {
                       type="button"
                       onClick={() => handleCreateTransaction(m.id)}
                       disabled={creatingFromId === m.id || createAccountId === '' || m.parsed_amount == null || m.transaction_id != null}
-                      className="text-sm font-medium text-primary-600 hover:text-primary-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="text-sm font-medium text-accent hover:text-accent disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {m.transaction_id != null ? 'Created' : creatingFromId === m.id ? 'Creating...' : 'Create transaction'}
                     </button>

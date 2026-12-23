@@ -102,8 +102,8 @@ export default function RecurringPage() {
       <main className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{fa.recurring.title}</h1>
-            <p className="w-full mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <h1 className="text-2xl font-bold text-foreground">{fa.recurring.title}</h1>
+            <p className="w-full mt-1 text-sm text-muted-foreground">
               {fa.recurring.scheduleDescription}
             </p>
           </div>
@@ -123,28 +123,28 @@ export default function RecurringPage() {
                 setRunning(false)
               }
             }}
-            className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-500 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-accent text-accent-foreground text-sm font-medium hover:bg-accent disabled:opacity-50"
           >
             {running ? fa.common.loading : 'اجرای اکنون'}
           </button>
         </div>
 
         <div className="card p-6 mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{fa.recurring.addRecurring}</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-4">{fa.recurring.addRecurring}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-md text-sm">
+              <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-md text-sm">
                 {error}
               </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.recurring.account}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.recurring.account}</label>
                 <select
                   required
                   value={form.account_id}
                   onChange={(e) => setForm((f) => ({ ...f, account_id: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 >
                   <option value="">{fa.recurring.select}</option>
                   {accounts.map((a) => (
@@ -153,7 +153,7 @@ export default function RecurringPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.recurring.amount}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.recurring.amount}</label>
                 <input
                   type="number"
                   step="0.01"
@@ -161,28 +161,28 @@ export default function RecurringPage() {
                   required
                   value={form.amount}
                   onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.recurring.type}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.recurring.type}</label>
                 <select
                   value={form.transaction_type}
                   onChange={(e) => setForm((f) => ({ ...f, transaction_type: e.target.value as 'income' | 'expense' }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 >
                   <option value="expense">{fa.recurring.expense}</option>
                   <option value="income">{fa.recurring.income}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.recurring.frequency}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.recurring.frequency}</label>
                 <select
                   value={form.frequency}
                   onChange={(e) => setForm((f) => ({ ...f, frequency: e.target.value as 'weekly' | 'monthly' | 'yearly' }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 >
                   <option value="weekly">{fa.recurring.weekly}</option>
                   <option value="monthly">{fa.recurring.monthly}</option>
@@ -191,28 +191,28 @@ export default function RecurringPage() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.recurring.nextRunDate}</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{fa.recurring.nextRunDate}</label>
               <input
                 type="date"
                 value={form.next_run_date}
                 onChange={(e) => setForm((f) => ({ ...f, next_run_date: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.recurring.descriptionOptional}</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{fa.recurring.descriptionOptional}</label>
               <input
                 type="text"
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 placeholder="مثلاً اجاره"
               />
             </div>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2.5 bg-primary-500 text-white rounded-xl hover:bg-primary-600 disabled:opacity-50 text-sm font-medium"
+              className="px-4 py-2.5 bg-accent text-accent-foreground rounded-xl hover:bg-accent disabled:opacity-50 text-sm font-medium"
             >
               {saving ? fa.recurring.addingRecurring : fa.recurring.addRecurring}
             </button>
@@ -220,7 +220,7 @@ export default function RecurringPage() {
         </div>
 
         <div className="card overflow-hidden">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white p-4 border-b border-gray-200 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-foreground p-4 border-b border-border">
             {fa.recurring.scheduled}
           </h2>
           {loading ? (
@@ -228,23 +228,23 @@ export default function RecurringPage() {
           ) : loadError ? (
             <div className="p-4"><LoadError message={loadError} onRetry={load} loading={loading} /></div>
           ) : list.length === 0 ? (
-            <div className="p-6 text-gray-500 dark:text-gray-400">{fa.recurring.noRecurringYet} {fa.recurring.addOneAbove}</div>
+            <div className="p-6 text-muted-foreground">{fa.recurring.noRecurringYet} {fa.recurring.addOneAbove}</div>
           ) : (
-            <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+            <ul className="divide-y divide-border">
               {list.map((r) => (
                 <li key={r.id} className="p-4 flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900 dark:text-white">
+                    <p className="font-medium text-foreground">
                       {r.description || fa.recurring.addRecurring} · {formatCurrency(r.amount)} ({r.frequency === 'weekly' ? fa.recurring.weekly : r.frequency === 'monthly' ? fa.recurring.monthly : fa.recurring.yearly})
                     </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-muted-foreground">
                       {accountName(r.account_id)} · {fa.recurring.nextRunDate}: {r.next_run_date} · {r.transaction_type === 'income' ? fa.recurring.income : fa.recurring.expense}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDelete(r.id)}
-                    className="text-sm text-red-600 dark:text-red-400 hover:underline"
+                    className="text-sm text-destructive hover:underline"
                   >
                     {fa.recurring.remove}
                   </button>
@@ -254,8 +254,8 @@ export default function RecurringPage() {
           )}
         </div>
 
-        <p className="mt-6 text-sm text-gray-500 dark:text-gray-400">
-          <Link href="/dashboard" className="text-primary-600 dark:text-primary-400 hover:underline">
+        <p className="mt-6 text-sm text-muted-foreground">
+          <Link href="/dashboard" className="text-accent  hover:underline">
             {fa.recurring.backToDashboard}
           </Link>
         </p>

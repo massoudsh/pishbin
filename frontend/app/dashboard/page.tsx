@@ -200,8 +200,8 @@ function DashboardPageContent() {
             <div
               className={`mb-4 flex items-center justify-between rounded-lg border px-4 py-3 ${
                 paymentBanner.type === 'success'
-                  ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
-                  : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
+                  ? 'bg-success/10 border-success/25 text-success'
+                  : 'bg-destructive/10 border-destructive/30 text-destructive '
               }`}
             >
               <span>{paymentBanner.message}</span>
@@ -232,7 +232,7 @@ function DashboardPageContent() {
                 type="checkbox"
                 checked={investorMode}
                 onChange={(e) => setInvestorMode(e.target.checked)}
-                className="rounded border-border bg-surface text-accent focus:ring-emerald-500"
+                className="rounded border-border bg-surface text-accent focus:ring-accent/40"
               />
             </label>
           </div>
@@ -374,7 +374,7 @@ function DashboardPageContent() {
                           <p className="text-xs text-muted-foreground">{format(new Date(t.date), 'PP')}</p>
                         </div>
                         <div className="text-right">
-                          <p className={['text-sm font-semibold', t.type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'].join(' ')}>
+                          <p className={['text-sm font-semibold', t.type === 'income' ? 'text-success' : 'text-destructive'].join(' ')}>
                             {t.type === 'income' ? '+' : '-'}
                             {formatCurrency(t.amount)}
                           </p>

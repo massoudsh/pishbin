@@ -111,17 +111,17 @@ export default function SettingsPage() {
           <h2 className="text-2xl font-bold text-foreground mb-6">{fa.settings.title}</h2>
 
           {loading ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">{fa.settings.loading}</div>
+            <div className="text-center py-12 text-muted-foreground">{fa.settings.loading}</div>
           ) : isGuest ? (
             <div className="card p-6">
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{fa.settings.guestMode}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <h3 className="text-lg font-medium text-foreground mb-2">{fa.settings.guestMode}</h3>
+              <p className="text-sm text-muted-foreground">
                 {fa.settings.createAccountToManage}
               </p>
               <div className="mt-6">
                 <Link
                   href="/register"
-                  className="inline-flex items-center bg-primary-600 text-white px-4 py-2 rounded-md hover:bg-primary-700 text-sm font-medium"
+                  className="inline-flex items-center bg-accent text-accent-foreground px-4 py-2 rounded-md hover:bg-accent text-sm font-medium"
                 >
                   {fa.common.createAccount}
                 </Link>
@@ -130,13 +130,13 @@ export default function SettingsPage() {
           ) : user ? (
             <div className="space-y-6">
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">{fa.settings.profile}</h3>
+                <h3 className="text-lg font-medium text-foreground mb-4">{fa.settings.profile}</h3>
                 {message && (
                   <div
                     className={`mb-4 px-4 py-3 rounded-md text-sm ${
                       message.type === 'success'
                         ? 'bg-green-50 dark:bg-green-900/20 text-green-800 dark:text-green-200'
-                        : 'bg-red-50 dark:bg-red-900/20 text-red-800 dark:text-red-200'
+                        : 'bg-destructive/10 text-destructive '
                     }`}
                   >
                     {message.text}
@@ -145,20 +145,20 @@ export default function SettingsPage() {
                 {editing ? (
                   <form onSubmit={handleSaveProfile} className="space-y-4">
                     <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
                         {fa.auth.email}
                       </label>
                       <input
                         id="email"
                         type="email"
                         required
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        className="w-full px-3 py-2 border border-border rounded-md bg-surface text-foreground"
                         value={form.email}
                         onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                       />
                     </div>
                     <div>
-                      <label htmlFor="username" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      <label htmlFor="username" className="block text-sm font-medium text-foreground mb-1">
                         {fa.auth.username}
                       </label>
                       <input
@@ -166,19 +166,19 @@ export default function SettingsPage() {
                         type="text"
                         required
                         minLength={3}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        className="w-full px-3 py-2 border border-border rounded-md bg-surface text-foreground"
                         value={form.username}
                         onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
                       />
                     </div>
                     <div>
-                      <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                      <label htmlFor="full_name" className="block text-sm font-medium text-foreground mb-1">
                         {fa.settings.fullName}
                       </label>
                       <input
                         id="full_name"
                         type="text"
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                        className="w-full px-3 py-2 border border-border rounded-md bg-surface text-foreground"
                         value={form.full_name}
                         onChange={(e) => setForm((f) => ({ ...f, full_name: e.target.value }))}
                       />
@@ -196,23 +196,23 @@ export default function SettingsPage() {
                   <>
                     <dl className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                       <div>
-                        <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{fa.auth.email}</dt>
-                        <dd className="mt-1 text-sm text-gray-900 dark:text-white">{user.email}</dd>
+                        <dt className="text-sm font-medium text-muted-foreground">{fa.auth.email}</dt>
+                        <dd className="mt-1 text-sm text-foreground">{user.email}</dd>
                       </div>
                       <div>
-                        <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{fa.auth.username}</dt>
-                        <dd className="mt-1 text-sm text-gray-900 dark:text-white">{user.username}</dd>
+                        <dt className="text-sm font-medium text-muted-foreground">{fa.auth.username}</dt>
+                        <dd className="mt-1 text-sm text-foreground">{user.username}</dd>
                       </div>
                       <div>
-                        <dt className="text-sm font-medium text-gray-500 dark:text-gray-400">{fa.settings.fullName}</dt>
-                        <dd className="mt-1 text-sm text-gray-900 dark:text-white">{user.full_name || '—'}</dd>
+                        <dt className="text-sm font-medium text-muted-foreground">{fa.settings.fullName}</dt>
+                        <dd className="mt-1 text-sm text-foreground">{user.full_name || '—'}</dd>
                       </div>
                     </dl>
                     <div className="mt-6">
                       <button
                         type="button"
                         onClick={() => setEditing(true)}
-                        className="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-md hover:bg-gray-50 dark:hover:bg-gray-700 text-sm font-medium"
+                        className="px-4 py-2 border border-border text-foreground rounded-md hover:bg-muted dark:hover:bg-surface text-sm font-medium"
                       >
                         {fa.nav.editProfile}
                       </button>
@@ -222,8 +222,8 @@ export default function SettingsPage() {
               </div>
 
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{fa.nav.appearance}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{fa.settings.chooseTheme}</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{fa.nav.appearance}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{fa.settings.chooseTheme}</p>
                 <div className="flex gap-2">
                   {(['light', 'dark', 'system'] as Theme[]).map((t) => (
                     <button
@@ -232,8 +232,8 @@ export default function SettingsPage() {
                       onClick={() => setTheme(t)}
                       className={`px-4 py-2 rounded-md text-sm font-medium ${
                         theme === t
-                          ? 'bg-primary-600 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          ? 'bg-accent text-accent-foreground'
+                          : 'bg-muted text-foreground hover:bg-muted dark:hover:bg-muted'
                       }`}
                     >
                       {t === 'light' ? fa.settings.light : t === 'dark' ? fa.settings.dark : fa.settings.system}
@@ -243,8 +243,8 @@ export default function SettingsPage() {
               </div>
 
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{fa.settings.dashboardLayout}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">انتخاب کنید کدام بخش‌ها در داشبورد نمایش داده شوند.</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{fa.settings.dashboardLayout}</h3>
+                <p className="text-sm text-muted-foreground mb-4">انتخاب کنید کدام بخش‌ها در داشبورد نمایش داده شوند.</p>
                 <div className="flex flex-wrap gap-4 mb-4">
                   {[
                     { id: 'kpi', label: 'نوار شاخص' },
@@ -255,17 +255,17 @@ export default function SettingsPage() {
                     { id: 'recent', label: 'تراکنش‌های اخیر' },
                   ].map((w) => (
                     <label key={w.id} className="flex items-center gap-2 cursor-pointer">
-                      <input type="checkbox" checked={dashboardWidgets.includes(w.id)} onChange={(e) => setDashboardWidgets((prev) => (e.target.checked ? [...prev, w.id] : prev.filter((x) => x !== w.id)))} className="rounded border-gray-300 dark:border-gray-600 text-primary-600" />
-                      <span className="text-sm text-gray-700 dark:text-gray-300">{w.label}</span>
+                      <input type="checkbox" checked={dashboardWidgets.includes(w.id)} onChange={(e) => setDashboardWidgets((prev) => (e.target.checked ? [...prev, w.id] : prev.filter((x) => x !== w.id)))} className="rounded border-border text-accent" />
+                      <span className="text-sm text-foreground">{w.label}</span>
                     </label>
                   ))}
                 </div>
-                <button type="button" disabled={savingLayout} onClick={async () => { setSavingLayout(true); try { const u = await apiClient.updateProfile({ dashboard_preferences: { widget_ids: dashboardWidgets } }); setUser((prev) => (prev ? { ...prev, dashboard_preferences: u.dashboard_preferences ?? undefined } : null)); addToast('success', 'چیدمان ذخیره شد.'); } catch (err) { addToast('error', getApiErrorMessage(err)); } finally { setSavingLayout(false); }}} className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50 text-sm font-medium">{savingLayout ? fa.common.loading : fa.common.save}</button>
+                <button type="button" disabled={savingLayout} onClick={async () => { setSavingLayout(true); try { const u = await apiClient.updateProfile({ dashboard_preferences: { widget_ids: dashboardWidgets } }); setUser((prev) => (prev ? { ...prev, dashboard_preferences: u.dashboard_preferences ?? undefined } : null)); addToast('success', 'چیدمان ذخیره شد.'); } catch (err) { addToast('error', getApiErrorMessage(err)); } finally { setSavingLayout(false); }}} className="px-4 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent disabled:opacity-50 text-sm font-medium">{savingLayout ? fa.common.loading : fa.common.save}</button>
               </div>
 
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{fa.settings.security}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{fa.settings.twoFactor}</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{fa.settings.security}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{fa.settings.twoFactor}</p>
                 {user?.totp_enabled ? (
                   <div>
                     <p className="text-sm text-green-600 dark:text-green-400 mb-2">احراز هویت دو مرحله‌ای فعال است.</p>
@@ -288,16 +288,16 @@ export default function SettingsPage() {
                       className="flex gap-2 items-end"
                     >
                       <div className="flex-1">
-                        <label htmlFor="disable-2fa-pw" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.auth.password}</label>
-                        <input id="disable-2fa-pw" type="password" value={twoFaDisablePassword} onChange={(e) => setTwoFaDisablePassword(e.target.value)} className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700" />
+                        <label htmlFor="disable-2fa-pw" className="block text-sm font-medium text-foreground mb-1">{fa.auth.password}</label>
+                        <input id="disable-2fa-pw" type="password" value={twoFaDisablePassword} onChange={(e) => setTwoFaDisablePassword(e.target.value)} className="w-full px-3 py-2 border border-border rounded-md bg-surface" />
                       </div>
-                      <button type="submit" disabled={twoFaLoading} className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50 text-sm font-medium">غیرفعال کردن ۲FA</button>
+                      <button type="submit" disabled={twoFaLoading} className="px-4 py-2 bg-destructive text-destructive-foreground rounded-md hover:bg-destructive/90 disabled:opacity-50 text-sm font-medium">غیرفعال کردن ۲FA</button>
                     </form>
                   </div>
                 ) : twoFaSetup ? (
                   <div className="space-y-3">
-                    <p className="text-sm text-gray-600 dark:text-gray-400">کد اپ احراز هویت را با این رمز (یا اسکن QR) اضافه کنید، سپس کد ۶ رقمی را وارد کنید.</p>
-                    <p className="text-xs font-mono break-all bg-gray-100 dark:bg-gray-800 p-2 rounded">{twoFaSetup.secret}</p>
+                    <p className="text-sm text-muted-foreground">کد اپ احراز هویت را با این رمز (یا اسکن QR) اضافه کنید، سپس کد ۶ رقمی را وارد کنید.</p>
+                    <p className="text-xs font-mono break-all bg-muted p-2 rounded">{twoFaSetup.secret}</p>
                     <form
                       onSubmit={async (e) => {
                         e.preventDefault()
@@ -317,19 +317,19 @@ export default function SettingsPage() {
                       }}
                       className="flex gap-2"
                     >
-                      <input type="text" inputMode="numeric" maxLength={6} placeholder="۰۰۰۰۰۰" value={twoFaCode} onChange={(e) => setTwoFaCode(e.target.value.replace(/\D/g, ''))} className="w-32 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-center" />
-                      <button type="submit" disabled={twoFaLoading || twoFaCode.length !== 6} className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50 text-sm font-medium">{fa.auth.verify}</button>
-                      <button type="button" onClick={() => { setTwoFaSetup(null); setTwoFaCode(''); }} className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm">{fa.common.cancel}</button>
+                      <input type="text" inputMode="numeric" maxLength={6} placeholder="۰۰۰۰۰۰" value={twoFaCode} onChange={(e) => setTwoFaCode(e.target.value.replace(/\D/g, ''))} className="w-32 px-3 py-2 border border-border rounded-md bg-surface text-center" />
+                      <button type="submit" disabled={twoFaLoading || twoFaCode.length !== 6} className="px-4 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent disabled:opacity-50 text-sm font-medium">{fa.auth.verify}</button>
+                      <button type="button" onClick={() => { setTwoFaSetup(null); setTwoFaCode(''); }} className="px-4 py-2 border border-border rounded-md text-sm">{fa.common.cancel}</button>
                     </form>
                   </div>
                 ) : (
-                  <button type="button" onClick={async () => { try { const s = await apiClient.get2faSetup(); setTwoFaSetup(s); } catch (err) { addToast('error', getApiErrorMessage(err)); } }} className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 text-sm font-medium">فعال‌سازی ۲FA</button>
+                  <button type="button" onClick={async () => { try { const s = await apiClient.get2faSetup(); setTwoFaSetup(s); } catch (err) { addToast('error', getApiErrorMessage(err)); } }} className="px-4 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent text-sm font-medium">فعال‌سازی ۲FA</button>
                 )}
               </div>
 
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{fa.settings.apiKeys}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{fa.settings.apiKeysDescription}</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{fa.settings.apiKeys}</h3>
+                <p className="text-sm text-muted-foreground mb-4">{fa.settings.apiKeysDescription}</p>
                 <form
                   onSubmit={async (e) => {
                     e.preventDefault()
@@ -353,18 +353,18 @@ export default function SettingsPage() {
                     placeholder={fa.settings.keyName}
                     value={apiKeyName}
                     onChange={(e) => setApiKeyName(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="flex-1 px-3 py-2 border border-border rounded-md bg-surface text-foreground"
                   />
-                  <button type="submit" disabled={creatingKey} className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50 text-sm font-medium">
+                  <button type="submit" disabled={creatingKey} className="px-4 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent disabled:opacity-50 text-sm font-medium">
                     {creatingKey ? fa.settings.saving : fa.settings.createApiKey}
                   </button>
                 </form>
                 <ul className="space-y-2">
                   {apiKeys.map((k) => (
-                    <li key={k.id} className="flex items-center justify-between py-2 border-b border-gray-200 dark:border-gray-700 last:border-0">
+                    <li key={k.id} className="flex items-center justify-between py-2 border-b border-border last:border-0">
                       <div>
-                        <span className="font-medium text-gray-900 dark:text-white">{k.name}</span>
-                        <span className="text-sm text-gray-500 dark:text-gray-400 mr-2">
+                        <span className="font-medium text-foreground">{k.name}</span>
+                        <span className="text-sm text-muted-foreground mr-2">
                           · {k.last_used_at ? new Date(k.last_used_at).toLocaleDateString('fa-IR') : fa.settings.neverUsed}
                         </span>
                       </div>
@@ -383,7 +383,7 @@ export default function SettingsPage() {
                           }
                         }}
                         disabled={revokingId === k.id}
-                        className="text-red-600 dark:text-red-400 text-sm font-medium hover:underline disabled:opacity-50"
+                        className="text-destructive text-sm font-medium hover:underline disabled:opacity-50"
                       >
                         {fa.settings.revoke}
                       </button>
@@ -391,21 +391,21 @@ export default function SettingsPage() {
                   ))}
                 </ul>
                 {newKeyShown && (
-                  <div className="mt-4 p-4 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
-                    <p className="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">{fa.settings.keyCreatedCopy}</p>
+                  <div className="mt-4 p-4 rounded-lg bg-warning-surface  border border-warning/40">
+                    <p className="text-sm font-medium text-warning mb-2">{fa.settings.keyCreatedCopy}</p>
                     <div className="flex gap-2">
-                      <code className="flex-1 break-all text-xs bg-white dark:bg-gray-800 p-2 rounded border border-amber-200 dark:border-amber-700">
+                      <code className="flex-1 break-all text-xs bg-surface p-2 rounded border border-warning/40">
                         {newKeyShown.key}
                       </code>
                       <button
                         type="button"
                         onClick={() => { navigator.clipboard.writeText(newKeyShown!.key); addToast('success', fa.settings.copyKey); }}
-                        className="px-3 py-1.5 bg-amber-600 text-white rounded text-sm"
+                        className="px-3 py-1.5 bg-accent text-accent-foreground rounded text-sm"
                       >
                         {fa.settings.copyKey}
                       </button>
                     </div>
-                    <button type="button" onClick={() => setNewKeyShown(null)} className="mt-2 text-sm text-amber-700 dark:text-amber-300 hover:underline">
+                    <button type="button" onClick={() => setNewKeyShown(null)} className="mt-2 text-sm text-warning hover:underline">
                       {fa.common.close}
                     </button>
                   </div>
@@ -413,23 +413,23 @@ export default function SettingsPage() {
               </div>
 
               <div className="card p-6">
-                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{fa.settings.backupRestore}</h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">پشتیبان JSON از حساب‌ها، تراکنش‌ها، بودجه و اهداف.</p>
+                <h3 className="text-lg font-medium text-foreground mb-2">{fa.settings.backupRestore}</h3>
+                <p className="text-sm text-muted-foreground mb-4">پشتیبان JSON از حساب‌ها، تراکنش‌ها، بودجه و اهداف.</p>
                 <div className="flex flex-wrap gap-4 items-end">
-                  <button type="button" disabled={backupDownloading} onClick={async () => { setBackupDownloading(true); try { const data = await apiClient.getBackup(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `pishbin-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); addToast('success', 'پشتیبان دانلود شد.'); } catch (err) { addToast('error', getApiErrorMessage(err)); } finally { setBackupDownloading(false); } }} className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50 text-sm font-medium">دانلود پشتیبان</button>
+                  <button type="button" disabled={backupDownloading} onClick={async () => { setBackupDownloading(true); try { const data = await apiClient.getBackup(); const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `pishbin-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); addToast('success', 'پشتیبان دانلود شد.'); } catch (err) { addToast('error', getApiErrorMessage(err)); } finally { setBackupDownloading(false); } }} className="px-4 py-2 bg-accent text-accent-foreground rounded-md hover:bg-accent disabled:opacity-50 text-sm font-medium">دانلود پشتیبان</button>
                   <div className="flex gap-2 items-center flex-wrap">
                     <input type="file" accept=".json" onChange={(e) => setRestoreFile(e.target.files?.[0] ?? null)} className="text-sm" />
-                    <label className="flex items-center gap-1 text-sm text-gray-700 dark:text-gray-300"><input type="checkbox" checked={restoreConfirm} onChange={(e) => setRestoreConfirm(e.target.checked)} /> تأیید بازیابی</label>
-                    <button type="button" disabled={!restoreFile || !restoreConfirm || restoring} onClick={async () => { if (!restoreFile || !restoreConfirm) return; setRestoring(true); try { await apiClient.restoreBackup(restoreFile, true); addToast('success', 'فایل اعتبارسنجی شد.'); setRestoreFile(null); setRestoreConfirm(false); } catch (err) { addToast('error', getApiErrorMessage(err)); } finally { setRestoring(false); } }} className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm disabled:opacity-50">ارسال برای اعتبارسنجی</button>
+                    <label className="flex items-center gap-1 text-sm text-foreground"><input type="checkbox" checked={restoreConfirm} onChange={(e) => setRestoreConfirm(e.target.checked)} /> تأیید بازیابی</label>
+                    <button type="button" disabled={!restoreFile || !restoreConfirm || restoring} onClick={async () => { if (!restoreFile || !restoreConfirm) return; setRestoring(true); try { await apiClient.restoreBackup(restoreFile, true); addToast('success', 'فایل اعتبارسنجی شد.'); setRestoreFile(null); setRestoreConfirm(false); } catch (err) { addToast('error', getApiErrorMessage(err)); } finally { setRestoring(false); } }} className="px-4 py-2 border border-border rounded-md text-sm disabled:opacity-50">ارسال برای اعتبارسنجی</button>
                   </div>
                 </div>
               </div>
 
               <div className="card p-6">
-                <div className="pt-6 border-t border-gray-200 dark:border-gray-700">
+                <div className="pt-6 border-t border-border">
                   <button
                     onClick={handleLogout}
-                    className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm font-medium"
+                    className="bg-destructive text-destructive-foreground px-4 py-2 rounded-md hover:bg-destructive/90 text-sm font-medium"
                   >
                     {fa.settings.logout}
                   </button>
@@ -437,7 +437,7 @@ export default function SettingsPage() {
               </div>
             </div>
           ) : (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">{fa.settings.failedToLoadUser}</div>
+            <div className="text-center py-12 text-muted-foreground">{fa.settings.failedToLoadUser}</div>
           )}
         </div>
       </main>

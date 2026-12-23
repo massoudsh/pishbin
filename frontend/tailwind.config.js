@@ -38,6 +38,14 @@ module.exports = {
           DEFAULT: 'rgb(var(--destructive) / <alpha-value>)',
           foreground: 'rgb(var(--destructive-foreground) / <alpha-value>)',
         },
+        success: {
+          DEFAULT: 'rgb(var(--success) / <alpha-value>)',
+          surface: 'rgb(var(--success-surface) / <alpha-value>)',
+        },
+        warning: {
+          DEFAULT: 'rgb(var(--warning) / <alpha-value>)',
+          surface: 'rgb(var(--warning-surface) / <alpha-value>)',
+        },
         primary: {
           50: '#f1f3fe',
           100: '#e3e7fd',
