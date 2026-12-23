@@ -142,6 +142,67 @@ public mirror if it fails. Setting `PIP_FALLBACK_INDEX_URLS` and
 `NPM_FALLBACK_REGISTRIES` to the same internal registry avoids any public mirror.
 Do not use an untrusted mirror: it can serve modified packages.
 
+### Base images, Docker Hub and the "no match for platform" error
+
+Both Dockerfiles take the base image from a build argument, and the Compose
+files pass it through from `.env`:
+
+| Service | Argument | Default |
+| --- | --- | --- |
+| backend | `PYTHON_IMAGE` | `python:3.11-slim` |
+| frontend (all stages) | `NODE_IMAGE` | `node:20-alpine` |
+| postgres | `POSTGRES_IMAGE` | `postgres:15` |
+| nginx (prod) | `NGINX_IMAGE` | `nginx:alpine` |
+
+The frontend Dockerfile also no longer starts with `# syntax=docker/dockerfile:1`,
+so BuildKit does not need to pull an extra BuildKit frontend image from Docker
+Hub before building.
+
+If pulling images is slow or blocked, first make sure your checkout is current
+(the registry fallbacks and configurable base images live in the latest `main`):
+
+```bash
+git -c http.version=HTTP/1.1 pull            # workaround for SSL timeouts on some networks
+git log --oneline -5                          # confirm the recent docker fixes are present
+```
+
+If `git pull` fails with `SSL connection timeout` or `unable to access`, do not
+run `docker compose up --build` on the old checkout: the build files there may
+predate the mirror fallbacks. Fix network/DNS/proxy access to GitHub first, or
+pull through SSH, then rebuild.
+
+`failed to resolve source metadata ... no match for platform in manifest: not
+found` is usually not a Dockerfile bug. It means the registry/proxy answered the
+manifest request with something that has no image for your platform (commonly a
+proxy or ISP interception, a stale mirror, or an arm64/amd64 mismatch). Check it
+in this order:
+
+```bash
+docker info --format '{{.OSType}}/{{.Architecture}}'   # what platform Docker asks for
+docker pull python:3.11-slim                           # does the base image pull at all?
+docker run --rm python:3.11-slim python -V             # does the pulled image start?
+```
+
+- If the pull itself fails, the problem is Docker Hub access. Switch DNS/VPN or
+  point the arguments at a trusted mirror you have verified:
+
+  ```bash
+  PYTHON_IMAGE=your-trusted-registry.example/library/python:3.11-slim
+  NODE_IMAGE=your-trusted-registry.example/library/node:20-alpine
+  POSTGRES_IMAGE=your-trusted-registry.example/library/postgres:15
+  ```
+
+  Put these in `.env` (Compose reads it automatically) and run
+  `docker compose pull postgres && docker compose up -d --build`. Well-known
+  public mirrors such as `mirror.gcr.io/library/...` or regional mirrors also
+  use the `/library/<name>` prefix; only use mirrors you trust.
+- If your machine is Apple Silicon or another arm64 host and a mirror only has
+  amd64 images, either use a mirror with multi-arch images or build for amd64:
+  `DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose up -d --build`.
+- If the pull works but the build still fails resolving metadata, restart Docker
+  Desktop / the daemon (a broken BuildKit cache or proxy setting can keep
+  returning the old error), then run `docker compose build --no-cache backend`.
+
 
 ## Health check
 

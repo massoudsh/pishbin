@@ -175,6 +175,8 @@ docker compose build backend && docker compose up -d
 
 اگر هر دو رجیستری در دسترس نباشند، خروجی بیلد آدرس‌هایی را که امتحان شده نشان می‌دهد. توضیح بررسی اتصال و گزینه‌های `PIP_TRUSTED_HOST` در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
 
+تصویر پایهٔ کانتینرها هم در `.env` قابل تنظیم است (`PYTHON_IMAGE`، `NODE_IMAGE`، `POSTGRES_IMAGE`، `NGINX_IMAGE`)؛ اگر Docker Hub در دسترس نبود، آن‌ها را به یک mirror مورد اعتماد اشاره دهید. خطای `no match for platform in manifest` و `SSL connection timeout` در `git pull` معمولاً ریشه در شبکه/پروکسی دارد نه Dockerfile؛ راهنمای گام‌به‌گام در بخش «Base images, Docker Hub and the "no match for platform" error» در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
+
 جزئیات کامل (متغیرها، مایگریشن، Prisma اختیاری، health check) در **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** آمده است.
 
 ## ساختار پروژه

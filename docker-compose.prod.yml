@@ -41,7 +41,7 @@ services:
       PRISMA_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/pishbin_prisma?schema=public
 
   nginx:
-    image: nginx:alpine
+    image: ${NGINX_IMAGE:-nginx:alpine}
     ports:
       - "80:80"
     volumes:

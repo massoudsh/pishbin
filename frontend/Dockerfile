@@ -1,6 +1,12 @@
-# syntax=docker/dockerfile:1
+# No `# syntax=docker/dockerfile:1` line on purpose: it makes BuildKit fetch an
+# extra frontend image from Docker Hub before the build even starts. Nothing in
+# this file needs it, and removing it removes one more network dependency.
+#
+# The base image is overridable for mirrors and specific architectures:
+#   docker compose build --build-arg NODE_IMAGE=...
+ARG NODE_IMAGE=node:20-alpine
 
-FROM node:20-alpine AS deps
+FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Try npm's registry first and fall back to a public mirror when it is
@@ -28,7 +34,7 @@ RUN set -eu; \
         exit 1; \
     fi
 
-FROM node:20-alpine AS builder
+FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 # NEXT_PUBLIC_* values are inlined into the client bundle at build time,
 # so they must be build args rather than runtime environment variables.
@@ -48,7 +54,7 @@ FROM deps AS prisma-tools
 COPY prisma ./prisma
 CMD ["npx", "prisma", "db", "push", "--skip-generate"]
 
-FROM node:20-alpine AS runner
+FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
