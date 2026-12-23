@@ -181,3 +181,12 @@ test('business scope uses account membership and explicit invoice assignment', (
   assert.equal(scopeDecisionData(d, null).invoices.length, 2)
   assert.deepEqual(thirteenWeekView(scopeDecisionData(d, 3), today), [])
 })
+
+test('collection reasons use Persian digits for delay and bounced cheques', () => {
+  const [priority] = collectionPriorities(data({
+    invoices: [{ id: 1, customer_id: 1, amount: 5_000_000, due_date: '2026-11-20', paid_date: null, status: 'overdue' }],
+    checks: [{ id: 9, account_id: 1, customer_id: 1, amount: 500_000, due_date: '2026-11-01', direction: 'received', status: 'bounced', counterparty_name: 'شرکت الف' }],
+  }), today)
+  assert.ok(priority.reasons.includes('۵ روز تأخیر'))
+  assert.ok(priority.reasons.includes('۱ چک برگشتی'))
+})

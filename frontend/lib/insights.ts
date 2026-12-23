@@ -58,13 +58,13 @@ export function collectionPriorities(data: DecisionData, today: string): Collect
       score += 25 + Math.min(promiseLate, 60)
       reasons.push(`${faNumber(promiseLate)} روز از قول پرداخت گذشته`)
     }
-    if (daysLate > 0) { score += 20 + Math.min(daysLate, 90) * 2; reasons.push(`${daysLate} روز تأخیر`) }
+    if (daysLate > 0) { score += 20 + Math.min(daysLate, 90) * 2; reasons.push(`${faNumber(daysLate)} روز تأخیر`) }
     // Amount only contributes once it is meaningful at the million-toman scale;
     // a 500 toman line should not be labelled "significant".
     const amountPoints = Math.min(20, Math.round(invoice.amount / 1_000_000))
     if (amountPoints >= 1) { score += amountPoints; reasons.push('مبلغ قابل توجه') }
-    if (history.averageDelay !== null && history.averageDelay >= 14) { score += 15; reasons.push(`سابقه میانگین تأخیر ${history.averageDelay} روز`) }
-    if (history.bouncedChecks > 0) { score += 15; reasons.push(`${history.bouncedChecks} چک برگشتی`) }
+    if (history.averageDelay !== null && history.averageDelay >= 14) { score += 15; reasons.push(`سابقه میانگین تأخیر ${faNumber(history.averageDelay)} روز`) }
+    if (history.bouncedChecks > 0) { score += 15; reasons.push(`${faNumber(history.bouncedChecks)} چک برگشتی`) }
     if (customer?.phone?.trim()) { score += 5; reasons.push('راه تماس ثبت‌شده') } else { reasons.push('بدون شماره تماس') }
     return { invoiceId: invoice.id, customerId: invoice.customer_id, score, reasons }
   }).sort((a, b) => b.score - a.score || a.invoiceId - b.invoiceId)

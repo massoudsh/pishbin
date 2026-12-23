@@ -63,6 +63,13 @@ This is not completion of all 18 backlog sections. The existing decision desk su
 
 Browser screenshots, keyboard/screen-reader interaction, rendered light/dark contrast, responsive visual regression, Core Web Vitals, production build, and live PostgreSQL checks were not run in this environment. WCAG AA and performance acceptance are therefore not certified. Existing CI was not changed.
 
+## Visual identity and data trust — December 2026
+
+- The interface now uses a "paper and lapis" light theme and a "night ink" dark theme, with self-hosted Vazirmatn (variable font, no external font request), semantic tokens for success/warning/destructive states, and a rewritten landing and sign-in screen.
+- Live pages no longer import any fabricated sample ledger (`frontend/lib/mock-data.ts` was removed). Failed or incomplete API reads show an explicit error state instead of plausible numbers. The only synthetic dataset is the opt-in, resettable `/decisions/lab`, which never reads live records or writes anything.
+- Cheques can be linked to a customer from the cheque form. The backend verifies that both the account and the customer belong to the signed-in user on create (`404` otherwise) and on update (`400` otherwise); a foreign customer id cannot be saved. Linked received cheques now feed the customer's payment-behaviour section by id, not by counterparty name.
+- Collection priority reasons and follow-up drafts use Persian digits. Overdue promises rank first, and displayed queue order follows the transparent score.
+
 ## شروع کار
 
 ### پیش‌نیازها
