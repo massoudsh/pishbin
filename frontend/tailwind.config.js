@@ -9,7 +9,8 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        dana: ['dana', 'Tahoma', 'sans-serif'],
+        dana: ['Vazirmatn Variable', 'Vazirmatn', 'Tahoma', 'system-ui', 'sans-serif'],
+        sans: ['Vazirmatn Variable', 'Vazirmatn', 'Tahoma', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         '2xl': '1rem',
@@ -37,17 +38,25 @@ module.exports = {
           DEFAULT: 'rgb(var(--destructive) / <alpha-value>)',
           foreground: 'rgb(var(--destructive-foreground) / <alpha-value>)',
         },
+        success: {
+          DEFAULT: 'rgb(var(--success) / <alpha-value>)',
+          surface: 'rgb(var(--success-surface) / <alpha-value>)',
+        },
+        warning: {
+          DEFAULT: 'rgb(var(--warning) / <alpha-value>)',
+          surface: 'rgb(var(--warning-surface) / <alpha-value>)',
+        },
         primary: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
-          800: '#065f46',
-          900: '#064e3b',
+          50: '#f1f3fe',
+          100: '#e3e7fd',
+          200: '#c8d0fa',
+          300: '#a2aff5',
+          400: '#7788eb',
+          500: '#3d4bb8',
+          600: '#2f3a9e',
+          700: '#25307f',
+          800: '#1f2763',
+          900: '#181f4d',
         },
       },
     },

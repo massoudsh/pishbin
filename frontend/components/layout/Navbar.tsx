@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { formatCurrency } from '@/lib/utils'
+import { BrandMark } from '@/components/BrandMark'
 import { shiftDate, tehranToday } from '@/lib/decision-center'
 import { useAuth } from '@/contexts/AuthContext'
 
@@ -87,7 +88,7 @@ export default function Navbar() {
   function navigation() {
     const items = navItems.filter(([, label]) => label.includes(query.trim()))
     return <>
-      <label className="block px-2 text-sm">جست‌وجوی بخش‌ها<input type="search" value={query} onChange={event => setQuery(event.target.value)} className="my-2 w-full rounded-xl border border-border p-2" /></label>
+      <label className="block px-2 pb-1 text-xs font-medium text-muted-foreground">جست‌وجوی بخش‌ها<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="مثلاً چک یا بودجه" className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" /></label>
       <nav aria-label="بخش‌های برنامه">{items.map(([href, label]) => <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined} className="nav-link">{label}</Link>)}</nav>
       {!items.length && <p role="status" className="p-3 text-sm">بخشی با این نام پیدا نشد.</p>}
     </>
@@ -97,13 +98,13 @@ export default function Navbar() {
     <header ref={shellRef} className="app-shell">
       <div className="app-topbar">
         <div className="flex flex-wrap items-center gap-3">
-          <Link href="/decisions" className="text-lg font-bold text-accent">پیش‌بین</Link>
-          <span className="rounded-full border border-border px-2 py-1 text-xs">{environment}</span>
-          <span className="text-xs text-muted-foreground">{user ? 'داده‌های همه کسب‌وکارهای شما' : 'حالت مهمان'}</span>
+          <BrandMark href="/decisions" />
+          <span className="rounded-full border border-border bg-surface/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">{environment}</span>
+          <span className="hidden text-xs text-muted-foreground sm:inline">{user ? 'داده‌های همه کسب‌وکارهای شما' : 'حالت مهمان'}</span>
         </div>
         <div className="flex items-center gap-3">
           {user && <details ref={noticeRef} onKeyDown={closeOnEscape} onToggle={event => setNotificationsOpen(event.currentTarget.open)}>
-            <summary className="cursor-pointer rounded-xl p-2">پیگیری‌ها</summary>
+            <summary className="cursor-pointer list-none rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium hover:border-border hover:bg-muted">پیگیری‌ها</summary>
             <section aria-label="پیگیری‌های مالی" className="app-notifications glass-surface glass-elevated">
               <h2 className="font-semibold">اسناد نیازمند بررسی</h2>
               <p className="my-2 text-xs text-muted-foreground">بر اساس اسناد ثبت‌شده؛ نه پیام ارسال‌شده یا پیش‌بینی قطعی. نمایش هنگام بازکردن تازه می‌شود.</p>
@@ -116,12 +117,12 @@ export default function Navbar() {
             </section>
           </details>}
           <ThemeToggle />
-          {user ? <><Link className="text-sm" href="/settings">حساب کاربری</Link><Button variant="outline" size="sm" onClick={() => { logout(); setNotices([]); router.replace('/dashboard') }}>خروج</Button></> : <Link href="/login" className="nav-link">ورود</Link>}
+          {user ? <><Link className="text-sm font-medium hover:text-accent" href="/settings">حساب کاربری</Link><Button variant="outline" size="sm" onClick={() => { logout(); setNotices([]); router.replace('/dashboard') }}>خروج</Button></> : <Link href="/login" className="rounded-lg px-3 py-1.5 text-sm font-medium text-accent hover:bg-accent/10">ورود</Link>}
         </div>
       </div>
       {offline && <p role="status" className="status-warning px-5 py-2 text-sm">اتصال اینترنت برقرار نیست؛ اطلاعات ممکن است قدیمی باشد. پیش از ثبت عملیات دوباره متصل شوید.</p>}
       <aside className="app-sidebar glass-surface glass-subtle" aria-label="ناوبری اصلی">{navigation()}</aside>
-      <details ref={menuRef} className="app-mobile-menu" onKeyDown={closeOnEscape}><summary className="cursor-pointer p-2 font-medium">فهرست بخش‌ها</summary>{navigation()}</details>
+      <details ref={menuRef} className="app-mobile-menu" onKeyDown={closeOnEscape}><summary className="cursor-pointer rounded-lg p-2 text-sm font-medium">فهرست بخش‌ها</summary>{navigation()}</details>
     </header>
   )
 }

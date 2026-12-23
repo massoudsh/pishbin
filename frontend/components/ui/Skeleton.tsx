@@ -7,7 +7,7 @@ interface SkeletonProps {
 export function Skeleton({ className = '' }: SkeletonProps) {
   return (
     <div
-      className={`animate-pulse rounded bg-gray-200 dark:bg-gray-700 ${className}`}
+      className={`animate-pulse rounded bg-muted bg-surface ${className}`}
       aria-hidden
     />
   )
@@ -31,7 +31,7 @@ export function DashboardSkeleton() {
 
 export function ListSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <ul className="divide-y divide-gray-200 dark:divide-gray-700">
+    <ul className="divide-y divide-border">
       {Array.from({ length: rows }).map((_, i) => (
         <li key={i} className="py-4">
           <Skeleton className="h-5 w-3/4 mb-2" />

@@ -139,9 +139,9 @@ export default function InvoicesPage() {
           </CardHeader>
           <CardContent>
           {customers.length === 0 && !loading ? (
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground">
               {fa.invoices.noCustomersHint}{' '}
-              <Link href="/customers" className="text-primary-600 dark:text-primary-400 hover:underline">
+              <Link href="/customers" className="text-accent  hover:underline">
                 {fa.nav.customers}
               </Link>
             </p>
@@ -149,12 +149,12 @@ export default function InvoicesPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.invoices.customer}</label>
+                  <label className="block text-sm font-medium text-foreground mb-1">{fa.invoices.customer}</label>
                   <select
                     required
                     value={form.customer_id}
                     onChange={(e) => setForm((f) => ({ ...f, customer_id: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                   >
                     <option value="">{fa.invoices.select}</option>
                     {customers.map((c) => (
@@ -163,7 +163,7 @@ export default function InvoicesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.invoices.amount}</label>
+                  <label className="block text-sm font-medium text-foreground mb-1">{fa.invoices.amount}</label>
                   <input
                     type="number"
                     step="1"
@@ -171,39 +171,39 @@ export default function InvoicesPage() {
                     required
                     value={form.amount}
                     onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.invoices.issueDate}</label>
+                  <label className="block text-sm font-medium text-foreground mb-1">{fa.invoices.issueDate}</label>
                   <input
                     type="date"
                     required
                     value={form.issue_date}
                     onChange={(e) => setForm((f) => ({ ...f, issue_date: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.invoices.dueDate}</label>
+                  <label className="block text-sm font-medium text-foreground mb-1">{fa.invoices.dueDate}</label>
                   <input
                     type="date"
                     required
                     value={form.due_date}
                     onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                    className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.invoices.descriptionOptional}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.invoices.descriptionOptional}</label>
                 <input
                   type="text"
                   value={form.description}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
               <Button type="submit" disabled={saving}>

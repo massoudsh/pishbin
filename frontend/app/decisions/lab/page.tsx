@@ -58,7 +58,7 @@ export default function CashLabPage() {
   }
 
   return <main id="main-content" dir="rtl" className="mx-auto min-h-screen max-w-6xl space-y-6 p-4 text-foreground sm:p-8">
-    <header className="space-y-5 overflow-hidden rounded-3xl border border-accent/40 bg-gradient-to-bl from-accent/15 via-surface to-background p-6 sm:p-10">
+    <header className="hero-panel space-y-5 p-6 sm:p-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Badge variant="accent">حالت آزمایشی · داده کاملاً ساختگی</Badge>
         <Link href="/decisions" className="text-sm font-semibold underline underline-offset-4">بازگشت به میز تصمیم واقعی</Link>

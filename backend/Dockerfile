@@ -1,4 +1,8 @@
-FROM python:3.11-slim
+# The base image is overridable so a blocked Docker Hub, a restrictive proxy or
+# a specific CPU architecture can point at a trusted mirror without editing
+# this file:  docker compose build --build-arg PYTHON_IMAGE=...
+ARG PYTHON_IMAGE=python:3.11-slim
+FROM ${PYTHON_IMAGE}
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

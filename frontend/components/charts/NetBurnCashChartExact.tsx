@@ -48,7 +48,7 @@ export default function NetBurnCashChartExact({ data, cashBalance }: NetBurnCash
           formatter={(value: number, name: string) => [name === 'cashBalance' ? formatCurrency(value) : formatCurrency(Math.abs(value)), name]}
           labelFormatter={(label) => label}
         />
-        <Legend wrapperStyle={{ paddingTop: 8 }} formatter={(value) => <span className="text-gray-300 text-sm">{value}</span>} />
+        <Legend wrapperStyle={{ paddingTop: 8 }} formatter={(value) => <span className="text-muted-foreground text-sm">{value}</span>} />
         <Bar
           yAxisId="left"
           dataKey="netBurn"

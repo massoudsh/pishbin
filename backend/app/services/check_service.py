@@ -5,6 +5,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 from app.models.check import Check, CheckStatus
 from app.models.account import Account
+from app.models.customer import Customer
 from app.schemas.check import CheckCreate, CheckUpdate
 
 
@@ -43,6 +44,13 @@ class CheckService:
         ).first()
         if not account:
             return None
+        if check_data.customer_id is not None:
+            customer = self.db.query(Customer).filter(
+                Customer.id == check_data.customer_id,
+                Customer.user_id == user_id,
+            ).first()
+            if not customer:
+                return None
 
         db_check = Check(**check_data.model_dump(), user_id=user_id)
         self.db.add(db_check)
@@ -72,6 +80,13 @@ class CheckService:
                 Account.user_id == user_id,
             ).first()
             if not account:
+                return None
+        if update_data.get("customer_id") is not None:
+            customer = self.db.query(Customer).filter(
+                Customer.id == update_data["customer_id"],
+                Customer.user_id == user_id,
+            ).first()
+            if not customer:
                 return None
 
         for field, value in update_data.items():

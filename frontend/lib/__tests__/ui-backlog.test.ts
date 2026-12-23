@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
@@ -153,4 +153,15 @@ test('system theme changes update root classes even when storage is unavailable'
   onChange()
   assert.ok(classes.has('dark'))
   assert.ok(!classes.has('light'))
+})
+
+
+test('the old fabricated sample ledger is not shipped or imported', () => {
+  assert.equal(existsSync(resolve(root, 'lib/mock-data.ts')), false)
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? walk(resolve(dir, entry.name)) : entry.name.match(/\.(ts|tsx)$/) ? [resolve(dir, entry.name)] : [])
+  const files = [...walk(resolve(root, 'app')), ...walk(resolve(root, 'components')), ...walk(resolve(root, 'lib'))]
+    .filter(file => !file.includes('__tests__'))
+  assert.ok(files.length > 10)
+  for (const file of files) assert.ok(!readFileSync(file, 'utf8').includes('mock-data'), file)
 })

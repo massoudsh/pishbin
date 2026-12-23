@@ -86,8 +86,14 @@ export default function DecisionsPage() {
   const aging = useMemo(() => data ? receivablesAging(data, today) : [], [data, today])
   const weeks = useMemo(() => data ? thirteenWeekView(data, today, 13, weekSource === 'baseline' ? emptyScenario : { ...emptyScenario, receiptSource: weekSource, receiptPercent: 100 }) : [], [data, today, weekSource])
   const firstUnderFloor = weeks.flatMap(w => w.days).find(d => d.balance < floor)
-  const sortedQueue = [...queue].sort((a, b) => Number(Boolean(b.promise_date && b.promise_date < today)) - Number(Boolean(a.promise_date && a.promise_date < today)) || (priorities.find(p => p.invoiceId === b.id)?.score ?? 0) - (priorities.find(p => p.invoiceId === a.id)?.score ?? 0))
   const priorityOf = (id: number) => priorities.find(p => p.invoiceId === id)
+  // Score already includes overdue promises; break ties by the nearest promise
+  // and then by invoice id so the order never flickers between renders.
+  const sortedQueue = [...queue].sort((a, b) => (
+    (priorityOf(b.id)?.score ?? 0) - (priorityOf(a.id)?.score ?? 0)
+    || (a.promise_date ?? '9999-12-31').localeCompare(b.promise_date ?? '9999-12-31')
+    || a.id - b.id
+  ))
   const selected = sections.find(s => s.id === active)!
 
   function updateScenario(key: Exclude<keyof Scenario, 'receiptSource'>, value: string, max: number) {
@@ -119,7 +125,7 @@ export default function DecisionsPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <header className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 sm:p-9">
+        <header className="hero-panel p-6 sm:p-9">
           <div className="absolute inset-y-0 end-0 w-1 bg-accent" aria-hidden="true" />
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl space-y-3">
@@ -150,15 +156,15 @@ export default function DecisionsPage() {
               <Stat label="مانده حساب‌های نقدی" value={blocked ? 'نیاز به بررسی' : formatCurrency(currentBalance)} hint="بدون وام، کارت اعتباری و سرمایه‌گذاری" />
               <Stat label="اولین کسری در برنامه پایه" value={blocked ? 'نامشخص' : firstShortage ? formatDate(`${firstShortage.date}T12:00:00Z`) : 'در این بازه دیده نشد'} hint="فقط تعهدات چک؛ نه تضمین کفایت نقدینگی" />
               <Stat label="مطالبات معوق" value={formatCurrency(overdueTotal)} hint="از فاکتورهای باز؛ به معنی پول در دسترس نیست" />
-              <Stat label="پوشش تعهدات با نقدینگی" value={capacity?.ratio === null ? 'نامشخص' : capacity ? `${formatNumber(Math.round(capacity.ratio! * 100))}٪` : '—'} hint={capacity ? `${formatCurrency(capacity.used)} تعهد در برابر ${formatCurrency(capacity.available)} نقدینگی؛ محاسبه ریاضی، نه اعتبارسنجی` : 'شاخص کیفیت داده، نه امتیاز اعتباری'} />
+              <Stat label="پوشش تعهدات با نقدینگی" value={capacity?.ratio === null ? 'نامشخص' : capacity ? `${formatNumber(Math.round(capacity.ratio! * 100))}٪` : '—'} hint={capacity ? capacity.ratio === null ? (blocked ? `${formatCurrency(capacity.used)} تعهد ثبت شده؛ محاسبه به دلیل واحد پول یا حساب نامعتبر متوقف است.` : `${formatCurrency(capacity.used)} تعهد ثبت شده؛ نقدینگی قابل اتکا برای نسبت‌گیری ثبت نشده است.`) : `${formatCurrency(capacity.used)} تعهد در برابر ${formatCurrency(capacity.available)} نقدینگی؛ محاسبه ریاضی، نه اعتبارسنجی` : 'شاخص کیفیت داده، نه امتیاز اعتباری'} />
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
               <nav aria-label="ابزارهای تصمیم‌گیری" className="grid gap-2 sm:grid-cols-2 lg:sticky lg:top-20 lg:grid-cols-1">
                 {sections.map((section, index) => (
-                  <button key={section.id} type="button" aria-pressed={active === section.id} onClick={() => setActive(section.id)} className={`rounded-2xl border p-4 text-start transition-colors ${active === section.id ? 'border-accent bg-accent/10' : 'border-border bg-surface hover:bg-muted'}`}>
+                  <button key={section.id} type="button" aria-pressed={active === section.id} onClick={() => setActive(section.id)} className={`rounded-2xl border p-4 text-start transition-colors ${active === section.id ? 'border-accent/50 bg-accent/10 shadow-sm' : 'border-border bg-surface/70 hover:bg-muted'}`}>
                     <span className="mb-2 block text-xs text-muted-foreground">{formatNumber(index + 1, { minimumIntegerDigits: 2 })}</span>
-                    <span className="block font-semibold">{section.label}</span>
+                    <span className="block font-bold">{section.label}</span>
                     <span className="mt-2 block text-xs leading-6 text-muted-foreground">{section.description}</span>
                   </button>
                 ))}
@@ -175,7 +181,7 @@ export default function DecisionsPage() {
                       </select>
                       <Badge variant="outline">تمام مبالغ: تومان</Badge>
                     </div>
-                    <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+                    <div className="rounded-2xl border border-warning/40 bg-warning-surface p-4 text-sm leading-7 text-warning border-warning/40 bg-warning-surface text-warning">
                       {blocked ? 'محاسبه متوقف است: یک حساب نقدی تومانی لازم است و حساب ارزی یا چک متصل به حساب نامعتبر باید بررسی شود.' : 'این برنامه بر اساس تعهدات ثبت‌شده است، نه پیش‌بینی هوش مصنوعی. درآمد احتمالی، هزینه روزمره، اقساط و تراکنش تکرارشونده در پایه لحاظ نشده‌اند. چک صادره معوق یا برگشتی یک‌بار از مانده امروز کنار گذاشته می‌شود تا زمان ثبت تسویه.'}
                     </div>
                   </>
@@ -186,7 +192,7 @@ export default function DecisionsPage() {
                     <CardHeader className="gap-3"><CardTitle>برنامه روزانه پرداخت</CardTitle><CardDescription>موجودی پایان روز پس از کسر چک‌های صادره؛ فاکتور و چک دریافتی فقط در سناریوی انتخابی وارد می‌شوند.</CardDescription><div><Button variant="outline" size="sm" onClick={exportCalendar}>دریافت برنامه CSV</Button></div></CardHeader>
                     <CardContent><CashFlowChart baseline={baseline} /><div className="mt-4 max-h-[460px] overflow-auto rounded-xl border border-border" role="region" aria-label="جدول برنامه روزانه" tabIndex={0}>
                       <table className="financial-table min-w-[460px] text-sm"><caption className="sr-only">برنامه روزانه تعهدات نقدی به تومان</caption><thead className="bg-muted"><tr>{['روز', 'تعهد پرداخت', 'مانده پایان روز', 'سند'].map(label => <th key={label} scope="col" className="p-3 text-start">{label}</th>)}</tr></thead><tbody>
-                        {baseline.map(day => <tr key={day.date} className={`border-t border-border ${day.balance < 0 ? 'bg-red-50 dark:bg-red-950/20' : ''}`}>
+                        {baseline.map(day => <tr key={day.date} className={`border-t border-border ${day.balance < 0 ? 'bg-destructive/10' : ''}`}>
                           <td className="p-3 whitespace-nowrap">{formatDate(`${day.date}T12:00:00Z`)}</td><td className="p-3">{formatCurrency(day.outflow)}</td><td className="p-3 font-semibold">{formatCurrency(day.balance)}{day.balance < 0 && <span className="block text-xs text-destructive">کسری</span>}</td><td className="p-3">{day.checkIds.map(id => <Link className="me-2 text-accent underline" key={id} href={`/checks#check-${id}`}>چک {formatNumber(id)}</Link>)}</td>
                         </tr>)}
                       </tbody></table>
@@ -208,7 +214,7 @@ export default function DecisionsPage() {
                         <option value="checks">فقط چک‌های دریافتی در جریان</option>
                       </select>
                     </label>
-                    <label htmlFor="receipt-percent" className="block">سهم فرضی وصول منبع انتخابی: {formatNumber(scenario.receiptPercent)}٪<input id="receipt-percent" className="mt-3 w-full accent-emerald-600" type="range" min="0" max="100" step="10" value={scenario.receiptPercent} onChange={e => updateScenario('receiptPercent', e.target.value, 100)} /></label>
+                    <label htmlFor="receipt-percent" className="block">سهم فرضی وصول منبع انتخابی: {formatNumber(scenario.receiptPercent)}٪<input id="receipt-percent" className="mt-3 w-full accent-accent" type="range" min="0" max="100" step="10" value={scenario.receiptPercent} onChange={e => updateScenario('receiptPercent', e.target.value, 100)} /></label>
                     <p className="text-sm leading-7 text-muted-foreground">درصد وصول، فرض شماست نه احتمال آماری. برای جلوگیری از جمع‌زدن دوباره یک طلب، فقط منبع انتخابی وارد سناریو می‌شود؛ فاکتورها و چک‌ها با هم جمع نمی‌شوند و مطالبات منبع دیگر لحاظ نمی‌شوند. این انتخاب تطبیق خودکار اسناد یا مجوز تسویه دوباره نیست. مطالبات معوق وارد سناریو نمی‌شوند. فاکتورهای فعلی بر مبنای تومان در نظر گرفته می‌شوند.</p>
                     <div aria-live="polite" className="grid gap-3 sm:grid-cols-2">
                       <Stat label="مانده پایان بازه / پایه" value={formatCurrency(baseline[baseline.length - 1].balance)} />
@@ -278,7 +284,7 @@ export default function DecisionsPage() {
                         {day.checkIds.map(id => <Link className="ms-2 underline" key={id} href={`/checks#check-${id}`}>چک صادره {formatNumber(id)}</Link>)}
                         {day.receiptIds.map(id => <Link className="ms-2 underline" key={id} href={weekSource === 'checks' ? `/checks#check-${id}` : `/invoices#invoice-${id}`}>{weekSource === 'checks' ? 'چک دریافتی' : 'فاکتور'} {formatNumber(id)}</Link>)}
                       </li>)}</ul></details>)}
-                      {business === null ? <p className="text-sm">برای ذخیره کارنامه، یک کسب‌وکار انتخاب کنید.</p> : <ForecastScorecard key={business} business={business} start={shiftDate(today, 1)} source={weekSource} days={[...weeks[0].days.slice(1), weeks[1].days[0]].map(day => ({ day: day.date, inflow: day.inflow, outflow: day.outflow }))} />}
+                      {business === null ? <p className="text-sm">برای ذخیره کارنامه، یک کسب‌وکار انتخاب کنید.</p> : <ForecastScorecard key={business} business={business} start={shiftDate(today, 1)} source={weekSource} days={weeks.flatMap(week => week.days).slice(1, 8).map(day => ({ day: day.date, inflow: day.inflow, outflow: day.outflow }))} />}
                     </>}
                   </CardContent></Card>
                 )}

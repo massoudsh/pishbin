@@ -101,12 +101,12 @@ export default function BudgetForm({ budget, onSuccess, onCancel }: BudgetFormPr
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {error && (
-        <div className="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700" role="alert">
+        <div className="rounded-md bg-destructive/10 border border-destructive/30 px-4 py-3 text-sm text-destructive" role="alert">
           {error}
         </div>
       )}
       <div>
-        <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="name" className="block text-sm font-medium text-foreground">
           Name
         </label>
         <input
@@ -115,13 +115,13 @@ export default function BudgetForm({ budget, onSuccess, onCancel }: BudgetFormPr
           type="text"
           required
           maxLength={100}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.name}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="amount" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="amount" className="block text-sm font-medium text-foreground">
           Amount
         </label>
         <input
@@ -131,20 +131,20 @@ export default function BudgetForm({ budget, onSuccess, onCancel }: BudgetFormPr
           step="0.01"
           min="0.01"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.amount || ''}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="period" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="period" className="block text-sm font-medium text-foreground">
           Period
         </label>
         <select
           id="period"
           name="period"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.period}
           onChange={handleChange}
         >
@@ -156,7 +156,7 @@ export default function BudgetForm({ budget, onSuccess, onCancel }: BudgetFormPr
         </select>
       </div>
       <div>
-        <label htmlFor="start_date" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="start_date" className="block text-sm font-medium text-foreground">
           Start date
         </label>
         <input
@@ -164,20 +164,20 @@ export default function BudgetForm({ budget, onSuccess, onCancel }: BudgetFormPr
           name="start_date"
           type="date"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.start_date}
           onChange={handleChange}
         />
       </div>
       <div>
-        <label htmlFor="end_date" className="block text-sm font-medium text-gray-700">
+        <label htmlFor="end_date" className="block text-sm font-medium text-foreground">
           End date (optional)
         </label>
         <input
           id="end_date"
           name="end_date"
           type="date"
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm"
+          className="mt-1 block w-full rounded-md border border-border px-3 py-2 shadow-sm focus:border-accent focus:ring-accent/40 sm:text-sm"
           value={formData.end_date}
           onChange={handleChange}
         />

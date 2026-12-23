@@ -42,28 +42,28 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100/80 dark:bg-gray-950 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full space-y-8 p-8 card-elevated">
         <div className="flex flex-col items-center gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-11 w-11 rounded-xl bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            <div className="brand-mark h-11 w-11">
               PB
             </div>
-            <span className="font-semibold text-gray-900 dark:text-white">پیش‌بین</span>
+            <span className="font-semibold text-foreground">پیش‌بین</span>
           </Link>
-          <h2 className="text-center text-2xl font-bold text-gray-900 dark:text-white">
+          <h2 className="text-center text-2xl font-bold text-foreground">
             {fa.auth.createYourAccount}
           </h2>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-xl text-sm">
+            <div className="bg-destructive/10 border border-destructive/30 text-destructive px-4 py-3 rounded-xl text-sm">
               {error}
             </div>
           )}
           <div className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="email" className="block text-sm font-medium text-foreground">
                 {fa.auth.email}
               </label>
               <input
@@ -71,13 +71,13 @@ export default function RegisterPage() {
                 name="email"
                 type="email"
                 required
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-border rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.email}
                 onChange={handleChange}
               />
             </div>
             <div>
-              <label htmlFor="username" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="username" className="block text-sm font-medium text-foreground">
                 {fa.auth.username}
               </label>
               <input
@@ -85,26 +85,26 @@ export default function RegisterPage() {
                 name="username"
                 type="text"
                 required
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-border rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.username}
                 onChange={handleChange}
               />
             </div>
             <div>
-              <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="full_name" className="block text-sm font-medium text-foreground">
                 {fa.auth.fullName}
               </label>
               <input
                 id="full_name"
                 name="full_name"
                 type="text"
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-border rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.full_name}
                 onChange={handleChange}
               />
             </div>
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label htmlFor="password" className="block text-sm font-medium text-foreground">
                 {fa.auth.password}
               </label>
               <input
@@ -113,7 +113,7 @@ export default function RegisterPage() {
                 type="password"
                 required
                 minLength={8}
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-border rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.password}
                 onChange={handleChange}
               />
@@ -124,14 +124,14 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex justify-center py-3 px-4 text-sm font-medium rounded-xl text-white bg-primary-500 hover:bg-primary-600 focus:ring-2 focus:ring-primary-500/30 focus:ring-offset-2 disabled:opacity-50 transition-colors"
+              className="w-full flex justify-center py-3 px-4 text-sm font-semibold rounded-xl text-accent-foreground bg-accent hover:bg-accent/90 focus:ring-2 focus:ring-accent/40 focus:ring-offset-2 disabled:opacity-50 transition-colors"
             >
               {loading ? fa.auth.creatingAccount : fa.auth.register}
             </button>
           </div>
 
           <div className="text-center">
-            <Link href="/login" className="text-sm text-primary-600 hover:text-primary-500">
+            <Link href="/login" className="text-sm text-accent hover:opacity-80">
               {fa.auth.alreadyHaveAccount}
             </Link>
           </div>

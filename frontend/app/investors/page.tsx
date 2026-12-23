@@ -73,12 +73,12 @@ export default function InvestorsPage() {
       <Navbar />
       <main id="main-content" className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-foreground mb-2">
-          {fa.investors.titleBefore}<span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">{fa.investors.titleHighlight}</span>{fa.investors.titleAfter}
+          {fa.investors.titleBefore}<span className="text-accent">{fa.investors.titleHighlight}</span>{fa.investors.titleAfter}
         </h1>
-        <p className="text-gray-400 mb-8">{fa.investors.subtitle}</p>
+        <p className="text-muted-foreground mb-8">{fa.investors.subtitle}</p>
 
-        <div className="rounded-xl border border-gray-700 bg-gray-800/80 overflow-hidden">
-          <div className="flex flex-wrap items-center gap-4 p-4 border-b border-gray-700">
+        <div className="rounded-xl border border-border bg-surface overflow-hidden">
+          <div className="flex flex-wrap items-center gap-4 p-4 border-b border-border">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -86,8 +86,8 @@ export default function InvestorsPage() {
                 onClick={() => setActiveTab(t.id)}
                 className={`text-sm font-medium pb-2 border-b-2 transition ${
                   activeTab === t.id
-                    ? 'text-emerald-400 border-emerald-400'
-                    : 'text-gray-400 border-transparent hover:text-white'
+                    ? 'text-accent border-accent'
+                    : 'text-muted-foreground border-transparent hover:text-foreground'
                 }`}
               >
                 {t.label}
@@ -95,13 +95,13 @@ export default function InvestorsPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 p-4 border-b border-gray-700">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 border-b border-border">
             <div className="flex items-center gap-3">
-              <span className="flex items-center gap-2 text-sm text-gray-300">
-                <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+              <span className="flex items-center gap-2 text-sm text-muted-foreground">
+                <svg className="w-4 h-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                 {dateRange}
               </span>
-              <select className="text-sm bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white focus:ring-emerald-500 focus:border-emerald-500">
+              <select className="text-sm bg-surface border border-border rounded-md px-3 py-2 text-foreground focus:ring-accent/40 focus:border-accent">
                 <option>{metric}</option>
                 <option>MRR</option>
               </select>
@@ -113,22 +113,22 @@ export default function InvestorsPage() {
 
           <div className="p-4">
             <div className="flex items-center gap-2 mb-2">
-              <h2 className="text-sm font-semibold text-white">{fa.investors.compositionTitle}</h2>
-              <button type="button" className="text-gray-500 hover:text-gray-400" aria-label="Info">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <h2 className="text-sm font-semibold text-foreground">{fa.investors.compositionTitle}</h2>
+              <button type="button" className="text-muted-foreground hover:text-muted-foreground" aria-label="Info">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 0 0118 0z" /></svg>
               </button>
             </div>
-            <p className="text-xs text-gray-500 mb-4">
+            <p className="text-xs text-muted-foreground mb-4">
               {fa.investors.stripeDisclaimer}
             </p>
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-700">
-                    <th className="text-right py-3 pr-4 text-gray-400 font-medium">{fa.investors.customer}</th>
+                  <tr className="border-b border-border">
+                    <th className="text-right py-3 pr-4 text-muted-foreground font-medium">{fa.investors.customer}</th>
                     {MONTHS.map((m) => (
-                      <th key={m} className="text-right py-3 px-2 text-gray-400 font-medium">{m}</th>
+                      <th key={m} className="text-right py-3 px-2 text-muted-foreground font-medium">{m}</th>
                     ))}
                   </tr>
                 </thead>
@@ -136,18 +136,18 @@ export default function InvestorsPage() {
                   {ROWS.map((r) => (
                     <tr
                       key={r.key}
-                      className={`border-b border-gray-700/70 ${
+                      className={`border-b border-border/70 ${
                         r.type === 'growth' ? 'border-l-4 border-l-emerald-500/50' : r.type === 'loss' ? 'border-l-4 border-l-red-500/50' : ''
                       }`}
                     >
-                      <td className="py-2.5 pr-4 text-white font-medium flex items-center gap-2">
+                      <td className="py-2.5 pr-4 text-foreground font-medium flex items-center gap-2">
                         {r.label}
-                        <button type="button" className="text-gray-500 hover:text-gray-400" aria-label="Info"><svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></button>
+                        <button type="button" className="text-muted-foreground hover:text-muted-foreground" aria-label="Info"><svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 0 0118 0z" /></svg></button>
                       </td>
                       {MONTHS.map((m) => {
                         const val = SAMPLE_DATA[r.key]?.[m] ?? 0
                         return (
-                          <td key={m} className="text-right py-2.5 px-2 text-gray-300">
+                          <td key={m} className="text-right py-2.5 px-2 text-muted-foreground">
                             {val === 0 ? '—' : formatCell(val)}
                           </td>
                         )
@@ -157,13 +157,13 @@ export default function InvestorsPage() {
                 </tbody>
                 <tfoot>
                   {SUMMARY_ROWS.map((s) => (
-                    <tr key={s.key} className="border-b border-gray-700/50">
-                      <td className="py-2.5 pr-4 text-gray-400 font-medium flex items-center gap-2">
+                    <tr key={s.key} className="border-b border-border/50">
+                      <td className="py-2.5 pr-4 text-muted-foreground font-medium flex items-center gap-2">
                         {s.label}
-                        <button type="button" className="text-gray-500" aria-label="Info"><svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></button>
+                        <button type="button" className="text-muted-foreground" aria-label="Info"><svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 0 0118 0z" /></svg></button>
                       </td>
                       {s.values.map((v, i) => (
-                        <td key={i} className="text-right py-2.5 px-2 text-gray-300">{v}</td>
+                        <td key={i} className="text-right py-2.5 px-2 text-muted-foreground">{v}</td>
                       ))}
                     </tr>
                   ))}
@@ -175,32 +175,32 @@ export default function InvestorsPage() {
 
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2" />
-          <div className="rounded-xl bg-gradient-to-b from-violet-900/40 to-emerald-900/30 border border-gray-700 p-6">
-            <h3 className="text-sm font-semibold text-gray-300 uppercase tracking-wider mb-4">{fa.investors.keyMetrics}</h3>
+          <div className="rounded-xl hero-panel p-6">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">{fa.investors.keyMetrics}</h3>
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10 text-success">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
                 </span>
-                <span className="text-white">{fa.investors.mrrDef}</span>
+                <span className="text-foreground">{fa.investors.mrrDef}</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10 text-success">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
                 </span>
-                <span className="text-white">{fa.investors.arrDef}</span>
+                <span className="text-foreground">{fa.investors.arrDef}</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10 text-success">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
                 </span>
-                <span className="text-white">{fa.investors.churnDef}</span>
+                <span className="text-foreground">{fa.investors.churnDef}</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success/10 text-success">
                   <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
                 </span>
-                <span className="text-white">{fa.investors.retentionDef}</span>
+                <span className="text-foreground">{fa.investors.retentionDef}</span>
               </div>
             </div>
           </div>

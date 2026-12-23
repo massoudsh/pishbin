@@ -6,4 +6,6 @@
 - **Promises:** record or remove a payment date and note on an open invoice. Missed promises rise to the top of the collection queue. They are not confirmed receipts and don't change the forecast; draft reminders remain manual.
 - **Scorecard:** on the weekly business view, save seven days of modeled cash movements starting tomorrow (to avoid comparing a partial forecast day against a full statement day) with their receipt assumption. Later compare each fully elapsed day against **confirmed statement rows only** and inspect the underlying movements. Partial statement coverage, transfers, and days without confirmation prevent treating this as a complete closing-balance reconciliation. Variances are not proof of causation.
 
+- **Cheque–customer link:** the cheque form can attach a customer. Ownership of both account and customer is verified server-side on create (404) and update (400), so another user's customer id cannot be stored. Customer payment behaviour uses this explicit link; cheques without one are not attributed by name. Clearing the link on update leaves the cheque unassigned.
+
 `20261204_cash_workflows` is an Alembic migration. Apply it before enabling the new backend version on an existing database; it leaves legacy invoices unassigned and does not backfill or repost historical cash. Review and back up the target database before deploying.

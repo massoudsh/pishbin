@@ -54,14 +54,14 @@ export function KeyboardShortcuts() {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50" aria-modal="true" role="dialog">
       <div className="card-elevated max-w-md w-full p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">میانبرهای صفحه‌کلید</h3>
-        <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
-          <li><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 font-mono">?</kbd> این راهنما</li>
-          <li><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 font-mono">N</kbd> تراکنش‌ها</li>
-          <li><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 font-mono">G</kbd> سپس <kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 font-mono">D</kbd> داشبورد</li>
-          <li><kbd className="px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-700 font-mono">Esc</kbd> بستن</li>
+        <h3 className="text-lg font-semibold text-foreground mb-4">میانبرهای صفحه‌کلید</h3>
+        <ul className="space-y-2 text-sm text-foreground">
+          <li><kbd className="px-1.5 py-0.5 rounded bg-muted bg-surface font-mono">?</kbd> این راهنما</li>
+          <li><kbd className="px-1.5 py-0.5 rounded bg-muted bg-surface font-mono">N</kbd> تراکنش‌ها</li>
+          <li><kbd className="px-1.5 py-0.5 rounded bg-muted bg-surface font-mono">G</kbd> سپس <kbd className="px-1.5 py-0.5 rounded bg-muted bg-surface font-mono">D</kbd> داشبورد</li>
+          <li><kbd className="px-1.5 py-0.5 rounded bg-muted bg-surface font-mono">Esc</kbd> بستن</li>
         </ul>
-        <button type="button" onClick={() => setHelpOpen(false)} className="mt-4 px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
+        <button type="button" onClick={() => setHelpOpen(false)} className="mt-4 px-4 py-2 bg-accent text-accent-foreground rounded-lg text-sm font-medium hover:bg-accent">
           بستن
         </button>
       </div>

@@ -7,7 +7,7 @@
 
 services:
   postgres:
-    image: postgres:15
+    image: ${POSTGRES_IMAGE:-postgres:15}
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
@@ -27,6 +27,8 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       args:
+        # Base image override for mirrors/architectures (empty keeps Dockerfile default).
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.11-slim}
         # Optional: override the package index order (see docs/DEPLOYMENT.md).
         # Empty values keep the Dockerfile defaults (PyPI, then a public mirror).
         PIP_INDEX_URL: ${PIP_INDEX_URL:-}
@@ -56,6 +58,8 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
+        # Base image override for mirrors/architectures (empty keeps Dockerfile default).
+        NODE_IMAGE: ${NODE_IMAGE:-node:20-alpine}
         # Baked into the browser bundle at build time; rebuild after changing it.
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/api/v1}
         NEXT_PUBLIC_APP_ENV: ${NEXT_PUBLIC_APP_ENV:-development}

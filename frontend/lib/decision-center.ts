@@ -65,7 +65,7 @@ export function customerExposure(data: DecisionData, today: string) {
       ...customer, openAmount: open.reduce((sum, i) => sum + i.amount, 0), overdue,
       oldestDays: Math.max(0, ...late.map(i => daysBetween(i.due_date, today))),
       paidCount: paid.length,
-      averageDelay: paid.length ? paid.reduce((sum, i) => sum + Math.max(0, daysBetween(i.due_date, i.paid_date!)), 0) / paid.length : null,
+      averageDelay: paid.length ? Math.round(paid.reduce((sum, i) => sum + Math.max(0, daysBetween(i.due_date, i.paid_date!)), 0) / paid.length) : null,
     }
   }).sort((a, b) => b.overdue - a.overdue || b.openAmount - a.openAmount || a.id - b.id)
 }
@@ -83,17 +83,24 @@ export const emptyScenario: Scenario = { purchase: 0, purchaseDay: 0, dailyExpen
 
 export function cashTimeline(data: DecisionData, today: string, days: number, scenario: Scenario = emptyScenario) {
   if (currencyBlocked(data) || cashAccounts(data).length === 0) return []
+  // Normalise caller assumptions once so negative or out-of-range inputs can
+  // never turn an expense into income or overstate a receipt.
+  const purchase = Math.max(0, scenario.purchase || 0)
+  const purchaseDay = Math.max(0, Math.floor(scenario.purchaseDay || 0))
+  const dailyExpense = Math.max(0, scenario.dailyExpense || 0)
+  const receiptPercent = Math.min(100, Math.max(0, scenario.receiptPercent || 0))
+  const receiptDelay = Math.max(0, Math.floor(scenario.receiptDelay || 0))
   let balance = cashAccounts(data).reduce((sum, a) => sum + a.balance, 0)
   return Array.from({ length: days }, (_, index) => {
     const date = shiftDate(today, index)
     const issued = data.checks.filter(c => c.direction === 'issued' && (c.status === 'bounced' ? index === 0 : c.status === 'pending' && (c.due_date === date || (index === 0 && c.due_date < today))))
-    const received = data.checks.filter(c => c.status === 'pending' && c.direction === 'received' && c.due_date >= today && shiftDate(c.due_date, scenario.receiptDelay) === date)
-    const invoices = openInvoices(data.invoices).filter(i => i.due_date >= today && shiftDate(i.due_date, scenario.receiptDelay) === date)
+    const received = data.checks.filter(c => c.status === 'pending' && c.direction === 'received' && c.due_date >= today && shiftDate(c.due_date, receiptDelay) === date)
+    const invoices = openInvoices(data.invoices).filter(i => i.due_date >= today && shiftDate(i.due_date, receiptDelay) === date)
     const receiptAmount = scenario.receiptSource === 'checks' ? received.reduce((sum, c) => sum + c.amount, 0) : invoices.reduce((sum, i) => sum + i.amount, 0)
-    const inflow = receiptAmount * scenario.receiptPercent / 100
-    const outflow = issued.reduce((sum, c) => sum + c.amount, 0) + scenario.dailyExpense + (index === scenario.purchaseDay ? scenario.purchase : 0)
+    const inflow = receiptAmount * receiptPercent / 100
+    const outflow = issued.reduce((sum, c) => sum + c.amount, 0) + dailyExpense + (index === purchaseDay ? purchase : 0)
     balance += inflow - outflow
-    return { date, balance, inflow, outflow, checkIds: issued.map(c => c.id), receiptIds: receiptAmount > 0 && scenario.receiptPercent > 0 ? (scenario.receiptSource === 'checks' ? received : invoices).map(entry => entry.id) : [] }
+    return { date, balance, inflow, outflow, checkIds: issued.map(c => c.id), receiptIds: receiptAmount > 0 && receiptPercent > 0 ? (scenario.receiptSource === 'checks' ? received : invoices).map(entry => entry.id) : [] }
   })
 }
 

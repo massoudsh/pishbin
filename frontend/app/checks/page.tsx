@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 interface CheckRow {
   id: number
   account_id: number
+  customer_id: number | null
   direction: 'issued' | 'received'
   counterparty_name: string
   amount: number
@@ -44,6 +45,7 @@ const STATUS_LABEL: Record<CheckRow['status'], string> = {
 export default function ChecksPage() {
   const [list, setList] = useState<CheckRow[]>([])
   const [accounts, setAccounts] = useState<Array<{ id: number; name: string; currency: string }>>([])
+  const [customers, setCustomers] = useState<Array<{ id: number; name: string }>>([])
   const [forecast, setForecast] = useState<ForecastData | null>(null)
   const [loading, setLoading] = useState(true)
   const [settlingId, setSettlingId] = useState<number | null>(null)
@@ -51,6 +53,7 @@ export default function ChecksPage() {
   const [error, setError] = useState('')
   const [form, setForm] = useState({
     account_id: '',
+    customer_id: '',
     direction: 'received' as 'issued' | 'received',
     counterparty_name: '',
     amount: '',
@@ -69,17 +72,20 @@ export default function ChecksPage() {
     setLoading(true)
     setError('')
     try {
-      const [checks, acc, fc] = await Promise.all([
+      const [checks, acc, fc, customerList] = await Promise.all([
         apiClient.getChecks(),
         apiClient.getAllAccounts(),
         apiClient.getCheckCashFlowForecast(30),
+        apiClient.getCustomers(),
       ])
+      setCustomers(Array.isArray(customerList) ? customerList.map((c) => ({ id: c.id, name: c.name })) : [])
       setList(Array.isArray(checks) ? (checks as CheckRow[]) : [])
       setAccounts(Array.isArray(acc) ? acc.map((a: { id: number; name: string; currency: string }) => ({ id: a.id, name: a.name, currency: a.currency })) : [])
       setForecast(fc)
     } catch (err) {
       setList([])
       setAccounts([])
+      setCustomers([])
       setForecast(null)
       setError(getApiErrorMessage(err))
     } finally {
@@ -100,6 +106,7 @@ export default function ChecksPage() {
     try {
       await apiClient.createCheck({
         account_id: accountId,
+        customer_id: form.customer_id ? Number(form.customer_id) : undefined,
         direction: form.direction,
         counterparty_name: form.counterparty_name.trim(),
         amount,
@@ -109,7 +116,7 @@ export default function ChecksPage() {
         due_date: form.due_date,
         description: form.description.trim() || undefined,
       })
-      setForm({ ...form, counterparty_name: '', amount: '', bank_name: '', check_number: '', sayad_id: '', description: '' })
+      setForm({ ...form, customer_id: '', counterparty_name: '', amount: '', bank_name: '', check_number: '', sayad_id: '', description: '' })
       load()
     } catch (err) {
       setError(getApiErrorMessage(err))
@@ -138,6 +145,7 @@ export default function ChecksPage() {
   }
 
   const accountName = (id: number) => accounts.find((a) => a.id === id)?.name ?? `${fa.checks.account} ${id}`
+  const customerName = (id: number | null) => customers.find((c) => c.id === id)?.name ?? ''
 
   return (
     <div className="min-h-screen bg-background">
@@ -158,11 +166,11 @@ export default function ChecksPage() {
                 <div className="grid grid-cols-3 gap-4 text-center">
                   <div>
                     <p className="text-xs text-muted-foreground">{fa.checks.inflow}</p>
-                    <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400">{formatCurrency(forecast.total_inflow)}</p>
+                    <p className="text-lg font-semibold text-success">{formatCurrency(forecast.total_inflow)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">{fa.checks.outflow}</p>
-                    <p className="text-lg font-semibold text-red-600 dark:text-red-400">{formatCurrency(forecast.total_outflow)}</p>
+                    <p className="text-lg font-semibold text-destructive">{formatCurrency(forecast.total_outflow)}</p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">{fa.checks.net}</p>
@@ -177,16 +185,15 @@ export default function ChecksPage() {
         <Card className="mb-8">
           <CardHeader><CardTitle>{fa.checks.addCheck}</CardTitle></CardHeader>
           <CardContent>
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{fa.checks.addCheck}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.account}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.account}</label>
                 <select
                   required
                   value={form.account_id}
                   onChange={(e) => setForm((f) => ({ ...f, account_id: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 >
                   <option value="">{fa.checks.select}</option>
                   {accounts.map((a) => (
@@ -195,30 +202,44 @@ export default function ChecksPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.direction}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.direction}</label>
                 <select
                   value={form.direction}
                   onChange={(e) => setForm((f) => ({ ...f, direction: e.target.value as 'issued' | 'received' }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 >
                   <option value="received">{fa.checks.received}</option>
                   <option value="issued">{fa.checks.issued}</option>
                 </select>
               </div>
             </div>
+            <div>
+              <label className="block text-sm font-medium text-foreground mb-1">مشتری مرتبط (اختیاری)</label>
+              <select
+                value={form.customer_id}
+                onChange={(e) => setForm((f) => ({ ...f, customer_id: e.target.value }))}
+                className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
+              >
+                <option value="">بدون مشتری ثبت‌شده</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-muted-foreground">چک دریافتی با مشتری ثبت‌شده در رفتار پرداخت و اولویت پیگیری همان مشتری دیده می‌شود.</p>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.counterpartyName}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.counterpartyName}</label>
                 <input
                   type="text"
                   required
                   value={form.counterparty_name}
                   onChange={(e) => setForm((f) => ({ ...f, counterparty_name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.amount}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.amount}</label>
                 <input
                   type="number"
                   step="1"
@@ -226,59 +247,59 @@ export default function ChecksPage() {
                   required
                   value={form.amount}
                   onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.bankName}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.bankName}</label>
                 <input
                   type="text"
                   value={form.bank_name}
                   onChange={(e) => setForm((f) => ({ ...f, bank_name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.checkNumber}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.checkNumber}</label>
                 <input
                   type="text"
                   value={form.check_number}
                   onChange={(e) => setForm((f) => ({ ...f, check_number: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.sayadId}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.sayadId}</label>
                 <input
                   type="text"
                   maxLength={16}
                   value={form.sayad_id}
                   onChange={(e) => setForm((f) => ({ ...f, sayad_id: e.target.value.replace(/\D/g, '') }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.dueDate}</label>
+                <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.dueDate}</label>
                 <input
                   type="date"
                   required
                   value={form.due_date}
                   onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{fa.checks.descriptionOptional}</label>
+              <label className="block text-sm font-medium text-foreground mb-1">{fa.checks.descriptionOptional}</label>
               <input
                 type="text"
                 value={form.description}
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                className="w-full px-3 py-2 border border-border rounded-xl bg-surface text-foreground"
               />
             </div>
             <Button type="submit" disabled={saving}>
@@ -296,8 +317,8 @@ export default function ChecksPage() {
           ) : list.length === 0 ? (
             <div className="p-6 text-muted-foreground">{fa.checks.noChecksYet} {fa.checks.addOneAbove}</div>
           ) : (
-            <DataTable rows={list} caption="چک‌ها" rowId={c => `check-${c.id}`} searchText={c => `${c.id} ${c.counterparty_name} ${accountName(c.account_id)} ${STATUS_LABEL[c.status]} ${c.due_date} ${c.direction === 'received' ? fa.checks.received : fa.checks.issued}`} columns={[
-              { key: 'party', label: 'طرف حساب', value: c => c.counterparty_name, render: c => <><bdi>{c.counterparty_name}</bdi><span className="block">#{c.id} · {accountName(c.account_id)}</span></> },
+            <DataTable rows={list} caption="چک‌ها" rowId={c => `check-${c.id}`} searchText={c => `${c.id} ${c.counterparty_name} ${customerName(c.customer_id)} ${accountName(c.account_id)} ${STATUS_LABEL[c.status]} ${c.due_date} ${c.direction === 'received' ? fa.checks.received : fa.checks.issued}`} columns={[
+              { key: 'party', label: 'طرف حساب', value: c => c.counterparty_name, render: c => <><bdi>{c.counterparty_name}</bdi><span className="block">#{c.id} · {accountName(c.account_id)}</span>{c.customer_id && customerName(c.customer_id) && <span className="block text-muted-foreground">مشتری: {customerName(c.customer_id)}</span>}</> },
               { key: 'amount', label: 'مبلغ', value: c => Number(c.amount), render: c => formatCurrency(c.amount) },
               { key: 'direction', label: 'نوع', value: c => c.direction, render: c => c.direction === 'received' ? fa.checks.received : fa.checks.issued },
               { key: 'due', label: 'سررسید', value: c => c.due_date, render: c => formatDate(`${c.due_date}T12:00:00Z`) },
