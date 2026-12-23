@@ -137,135 +137,26 @@ function DashboardPageContent() {
   }
 
   if (isGuest) {
-    const guestSummary: DashboardSummary = {
-      total_balance: 0,
-      month_income: 0,
-      month_expenses: 0,
-      month_net: 0,
-      active_budgets: 0,
-      active_goals: 0,
-      recent_transactions: [],
-    }
-
-    const guestAccounts = [
-      { id: 1, name: 'Checking', account_type: 'CHECKING', balance: 2450.12, currency: 'IRT' },
-      { id: 2, name: 'Savings', account_type: 'SAVINGS', balance: 12850.0, currency: 'IRT' },
-      { id: 3, name: 'Credit Card', account_type: 'CREDIT_CARD', balance: -420.55, currency: 'IRT' },
-    ]
-
-    const guestExpensesByCategory = [
-      { name: 'Groceries', value: 520 },
-      { name: 'Rent', value: 1800 },
-      { name: 'Transport', value: 210 },
-      { name: 'Dining', value: 140 },
-      { name: 'Subscriptions', value: 65 },
-    ]
-
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
 
-        <main id="main-content" className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-          <div className="px-4 py-6 sm:px-0">
-            <div className="mb-6 rounded-xl border border-yellow-200 dark:border-yellow-700 bg-yellow-50 dark:bg-yellow-900/20 px-4 py-3 text-yellow-900 dark:text-yellow-200">
-              {fa.dashboard.youAreIn}<span className="font-semibold">{fa.dashboard.guestMode}</span>{fa.dashboard.youAreInSuffix} {fa.dashboard.guestModeDesc}
-            </div>
-
-            <div className="flex items-start justify-between gap-4 mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-foreground">{fa.nav.overview}</h2>
-                <p className="text-sm text-muted-foreground mt-1">{fa.dashboard.sampleDashboard}</p>
-              </div>
+        <main id="main-content" className="max-w-3xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+          <div className="card p-8 text-center">
+            <span className="inline-flex rounded-full bg-accent/10 px-3 py-1 text-xs font-medium text-accent">
+              {fa.dashboard.guestMode}
+            </span>
+            <h2 className="mt-4 text-2xl font-bold text-foreground">{fa.dashboard.signInToTrack}</h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
+              برای دیدن موجودی، جریان نقدی و تصمیم‌های کسب‌وکار، وارد شوید یا حساب بسازید. در حالت مهمان هیچ عدد نمونه یا ساختگی نمایش داده نمی‌شود؛ همهٔ اعداد فقط از داده‌های واقعی حساب شما می‌آید.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link href="/register">
                 <Button>{fa.common.createAccount}</Button>
               </Link>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-              <Stat
-                label={fa.dashboard.totalBalance}
-                value={formatCurrency(14879.57)}
-                hint={`${guestAccounts.length} ${fa.dashboard.acrossAccounts}`}
-              />
-              <Stat
-                label={fa.dashboard.incomeMonth}
-                value={formatCurrency(4200)}
-                hint={fa.dashboard.thisMonthToDate}
-                valueClassName="text-emerald-700 dark:text-emerald-400"
-              />
-              <Stat
-                label={fa.dashboard.expensesMonth}
-                value={formatCurrency(2735)}
-                hint={fa.dashboard.thisMonthToDate}
-                valueClassName="text-red-700 dark:text-red-400"
-              />
-              <Stat
-                label={fa.dashboard.netMonth}
-                value="۳۵٪"
-                hint={fa.dashboard.budgetsAndGoals}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-              <Card className="lg:col-span-2">
-                <CardHeader className="flex-row items-center justify-between pb-0">
-                  <CardTitle>{fa.dashboard.cashflowSnapshot}</CardTitle>
-                  <span className="text-xs text-muted-foreground">{fa.dashboard.last30Days}</span>
-                </CardHeader>
-                <CardContent>
-                  <IncomeExpenseBar
-                    data={[
-                      { name: '30d', income: 4200, expenses: 2735, net: 1465 },
-                    ]}
-                  />
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader className="flex-row items-center justify-between pb-0">
-                  <CardTitle>{fa.dashboard.spendingByCategory}</CardTitle>
-                  <span className="text-xs text-muted-foreground">نمونه</span>
-                </CardHeader>
-                <CardContent>
-                  <ExpenseChart data={guestExpensesByCategory} />
-                </CardContent>
-              </Card>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>{fa.nav.accounts}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {guestAccounts.map((a) => (
-                    <div key={a.id} className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{a.name}</p>
-                        <p className="text-xs text-muted-foreground">{a.account_type.replace('_', ' ')}</p>
-                      </div>
-                      <p className="text-sm font-semibold text-foreground">{formatCurrency(a.balance)}</p>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>{fa.dashboard.recentActivity}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    {fa.dashboard.signInToTrack}
-                  </p>
-                  <div className="mt-4 flex gap-3">
-                    <Link href="/register">
-                      <Button>{fa.common.createAccount}</Button>
-                    </Link>
-                    <Link href="/login">
-                      <Button variant="outline">{fa.common.signIn}</Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
+              <Link href="/login">
+                <Button variant="outline">{fa.common.signIn}</Button>
+              </Link>
             </div>
           </div>
         </main>

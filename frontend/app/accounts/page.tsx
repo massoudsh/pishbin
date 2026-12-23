@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { apiClient } from '@/lib/api'
+import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { formatCurrency } from '@/lib/utils'
 import Navbar from '@/components/layout/Navbar'
 import AccountForm from '@/components/forms/AccountForm'
@@ -9,15 +9,14 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { fa } from '@/lib/fa'
 import type { Account } from '@/lib/schemas/account'
-import { MOCK_ACCOUNTS } from '@/lib/mock-data'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { LoadError } from '@/components/ui/LoadError'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function AccountsPage() {
   const [accounts, setAccounts] = useState<Account[]>([])
   const [loading, setLoading] = useState(true)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editingAccount, setEditingAccount] = useState<Account | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
@@ -25,14 +24,13 @@ export default function AccountsPage() {
 
   const loadAccounts = useCallback(async () => {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const data = await apiClient.getAccounts()
       setAccounts(Array.isArray(data) ? data : [])
     } catch (error) {
-      console.error('Failed to load accounts:', error)
-      setAccounts(MOCK_ACCOUNTS as Account[])
-      setIsMock(true)
+      setAccounts([])
+      setLoadError(getApiErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -79,13 +77,14 @@ export default function AccountsPage() {
           <div className="flex justify-between items-center mb-6 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-foreground">{fa.accounts.title}</h2>
-              {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
             </div>
             <Button onClick={openCreate}>{fa.accounts.addAccount}</Button>
           </div>
 
           {loading ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="text-center py-12 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <LoadError message={loadError} onRetry={loadAccounts} loading={loading} />
           ) : accounts.length === 0 ? (
             <EmptyState
               title={fa.dashboard.noAccountsYet}

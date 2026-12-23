@@ -6,16 +6,15 @@ import { formatCurrency } from '@/lib/utils'
 import Navbar from '@/components/layout/Navbar'
 import { getApiErrorMessage } from '@/lib/api'
 import { fa } from '@/lib/fa'
-import { MOCK_EXPENSES_BY_CATEGORY, MOCK_INCOME_VS_EXPENSES } from '@/lib/mock-data'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { LoadError } from '@/components/ui/LoadError'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export default function ReportsPage() {
   const [expensesByCategory, setExpensesByCategory] = useState<any[]>([])
   const [incomeVsExpenses, setIncomeVsExpenses] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
   const [insights, setInsights] = useState<{ narrative: string; expense_change_pct: number } | null>(null)
@@ -48,7 +47,7 @@ export default function ReportsPage() {
 
   const loadReports = async () => {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const [expenses, incomeExpenses] = await Promise.all([
         apiClient.getExpensesByCategory(),
@@ -57,10 +56,9 @@ export default function ReportsPage() {
       setExpensesByCategory(Array.isArray(expenses) ? expenses : [])
       setIncomeVsExpenses(incomeExpenses)
     } catch (error) {
-      console.error('Failed to load reports:', error)
-      setExpensesByCategory(MOCK_EXPENSES_BY_CATEGORY)
-      setIncomeVsExpenses(MOCK_INCOME_VS_EXPENSES)
-      setIsMock(true)
+      setExpensesByCategory([])
+      setIncomeVsExpenses(null)
+      setLoadError(getApiErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -75,7 +73,6 @@ export default function ReportsPage() {
           <div className="flex justify-between items-center mb-6 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-foreground">{fa.reports.title}</h2>
-              {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
             </div>
             <Button variant="outline" onClick={handleExportTransactions} disabled={exporting}>
               {exporting ? fa.reports.exporting : fa.reports.exportTransactionsCsv}
@@ -86,7 +83,9 @@ export default function ReportsPage() {
           )}
 
           {loading ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="text-center py-12 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <LoadError message={loadError} onRetry={loadReports} loading={loading} />
           ) : (
             <div className="space-y-6">
               {insights && (

@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { apiClient } from '@/lib/api'
+import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatNumber } from '@/lib/utils'
 import Navbar from '@/components/layout/Navbar'
 import GoalForm from '@/components/forms/GoalForm'
@@ -9,15 +9,14 @@ import { EmptyState } from '@/components/ui/EmptyState'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { fa } from '@/lib/fa'
 import type { Goal } from '@/lib/schemas/goal'
-import { MOCK_GOALS } from '@/lib/mock-data'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { LoadError } from '@/components/ui/LoadError'
 import { Card, CardContent } from '@/components/ui/card'
 
 export default function GoalsPage() {
   const [goals, setGoals] = useState<Goal[]>([])
   const [loading, setLoading] = useState(true)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
@@ -25,14 +24,13 @@ export default function GoalsPage() {
 
   const loadGoals = useCallback(async () => {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const data = await apiClient.getGoals()
       setGoals(Array.isArray(data) ? data : [])
     } catch (error) {
-      console.error('Failed to load goals:', error)
-      setGoals(MOCK_GOALS as Goal[])
-      setIsMock(true)
+      setGoals([])
+      setLoadError(getApiErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -79,13 +77,14 @@ export default function GoalsPage() {
           <div className="flex justify-between items-center mb-6 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-foreground">{fa.goals.title}</h2>
-              {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
             </div>
             <Button onClick={openCreate}>{fa.goals.createGoal}</Button>
           </div>
 
           {loading ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="text-center py-12 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <LoadError message={loadError} onRetry={loadGoals} loading={loading} />
           ) : goals.length === 0 ? (
             <EmptyState
               title={fa.goals.noGoalsYet}

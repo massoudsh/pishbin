@@ -6,9 +6,8 @@ import Navbar from '@/components/layout/Navbar'
 import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { formatCurrency } from '@/lib/utils'
 import { fa } from '@/lib/fa'
-import { MOCK_ACCOUNTS } from '@/lib/mock-data'
+import { LoadError } from '@/components/ui/LoadError'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 
 interface ReconciliationMatch {
   row_index: number
@@ -40,7 +39,7 @@ interface ReconciliationResult {
 
 export default function ReconciliationPage() {
   const [accounts, setAccounts] = useState<Array<{ id: number; name: string; currency: string }>>([])
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [accountId, setAccountId] = useState('')
   const [windowDays, setWindowDays] = useState(3)
   const [file, setFile] = useState<File | null>(null)
@@ -53,12 +52,13 @@ export default function ReconciliationPage() {
   }, [])
 
   async function load() {
+    setLoadError('')
     try {
       const acc = await apiClient.getAccounts()
       setAccounts(Array.isArray(acc) ? acc.map((a: { id: number; name: string; currency: string }) => ({ id: a.id, name: a.name, currency: a.currency })) : [])
-    } catch {
-      setAccounts(MOCK_ACCOUNTS.map((a) => ({ id: a.id, name: a.name, currency: a.currency })))
-      setIsMock(true)
+    } catch (err) {
+      setAccounts([])
+      setLoadError(getApiErrorMessage(err))
     }
   }
 
@@ -89,11 +89,11 @@ export default function ReconciliationPage() {
         <div className="mb-8 flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold text-foreground">{fa.reconciliation.title}</h1>
           <Link href="/reconciliation/confirm" className="mt-2 inline-block text-sm font-medium underline">تطبیق چند تراکنش و ثبت تأیید بانکی</Link>
-          {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
         </div>
 
         <div className="card p-6 mb-8">
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">{fa.reconciliation.description}</p>
+          {loadError && <div className="mb-4"><LoadError message={loadError} onRetry={load} /></div>}
           <form onSubmit={handleUpload} className="space-y-4">
             {error && (
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-md text-sm">

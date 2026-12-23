@@ -6,7 +6,7 @@ import Navbar from '@/components/layout/Navbar'
 import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { formatCurrency } from '@/lib/utils'
 import { fa } from '@/lib/fa'
-import { MOCK_ACCOUNTS, MOCK_RECURRING } from '@/lib/mock-data'
+import { LoadError } from '@/components/ui/LoadError'
 
 interface RecurringRow {
   id: number
@@ -23,7 +23,7 @@ export default function RecurringPage() {
   const [list, setList] = useState<RecurringRow[]>([])
   const [accounts, setAccounts] = useState<Array<{ id: number; name: string; currency: string }>>([])
   const [loading, setLoading] = useState(true)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
   const [running, setRunning] = useState(false)
   const [error, setError] = useState('')
@@ -42,15 +42,15 @@ export default function RecurringPage() {
 
   async function load() {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const [rec, acc] = await Promise.all([apiClient.getRecurring(), apiClient.getAccounts()])
       setList(Array.isArray(rec) ? rec : [])
       setAccounts(Array.isArray(acc) ? acc.map((a: { id: number; name: string; currency: string }) => ({ id: a.id, name: a.name, currency: a.currency })) : [])
-    } catch {
-      setList(MOCK_RECURRING as RecurringRow[])
-      setAccounts(MOCK_ACCOUNTS.map((a) => ({ id: a.id, name: a.name, currency: a.currency })))
-      setIsMock(true)
+    } catch (err) {
+      setList([])
+      setAccounts([])
+      setLoadError(getApiErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -62,7 +62,7 @@ export default function RecurringPage() {
     const accountId = parseInt(form.account_id, 10)
     const amount = parseFloat(form.amount)
     if (!accountId || !amount || amount <= 0) {
-      setError('Select an account and enter a positive amount.')
+      setError('یک حساب انتخاب کنید و مبلغ مثبتی وارد کنید.')
       return
     }
     setSaving(true)
@@ -90,7 +90,7 @@ export default function RecurringPage() {
       await apiClient.deleteRecurring(id)
       load()
     } catch {
-      setError('Failed to delete')
+      setError('حذف تراکنش تکرارشونده انجام نشد.')
     }
   }
 
@@ -103,7 +103,6 @@ export default function RecurringPage() {
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{fa.recurring.title}</h1>
-            {isMock && <span className="text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 px-2 py-1 rounded-full">نمایش نمونه</span>}
             <p className="w-full mt-1 text-sm text-gray-600 dark:text-gray-400">
               {fa.recurring.scheduleDescription}
             </p>
@@ -225,7 +224,9 @@ export default function RecurringPage() {
             {fa.recurring.scheduled}
           </h2>
           {loading ? (
-            <div className="p-6 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="p-6 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <div className="p-4"><LoadError message={loadError} onRetry={load} loading={loading} /></div>
           ) : list.length === 0 ? (
             <div className="p-6 text-gray-500 dark:text-gray-400">{fa.recurring.noRecurringYet} {fa.recurring.addOneAbove}</div>
           ) : (

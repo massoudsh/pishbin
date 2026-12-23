@@ -5,9 +5,8 @@ import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
 import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { fa } from '@/lib/fa'
-import { MOCK_ACCOUNTS, MOCK_PAYMENTS } from '@/lib/mock-data'
 import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
+import { LoadError } from '@/components/ui/LoadError'
 
 interface PaymentRow {
   id: number
@@ -32,7 +31,7 @@ export default function PaymentsPage() {
   const [payments, setPayments] = useState<PaymentRow[]>([])
   const [accounts, setAccounts] = useState<AccountRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [requesting, setRequesting] = useState(false)
   const [error, setError] = useState('')
   const [amountRials, setAmountRials] = useState('')
@@ -51,19 +50,19 @@ export default function PaymentsPage() {
       const data = await apiClient.getAccounts()
       setAccounts(Array.isArray(data) ? data : [])
     } catch {
-      setAccounts(MOCK_ACCOUNTS.map((a) => ({ id: a.id, name: a.name, account_type: a.account_type, balance: a.balance, currency: a.currency })))
+      setAccounts([])
     }
   }
 
   async function loadPayments() {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const data = await apiClient.getPayments()
       setPayments(Array.isArray(data) ? data : [])
-    } catch {
-      setPayments(MOCK_PAYMENTS)
-      setIsMock(true)
+    } catch (err) {
+      setPayments([])
+      setLoadError(getApiErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -74,7 +73,7 @@ export default function PaymentsPage() {
     setError('')
     const amount = parseInt(amountRials, 10)
     if (!amount || amount < 1000) {
-      setError('Amount must be at least 1,000 Rials.')
+      setError('مبلغ باید حداقل ۱٬۰۰۰ ریال باشد.')
       return
     }
     setRequesting(true)
@@ -87,7 +86,7 @@ export default function PaymentsPage() {
         window.location.href = res.payment_url
         return
       }
-      setError('No payment URL returned.')
+      setError('درگاه لینک پرداخت را برنگرداند.')
     } catch (err) {
       setError(getApiErrorMessage(err))
     } finally {
@@ -98,7 +97,7 @@ export default function PaymentsPage() {
   async function handleRecordIncome(paymentId: number) {
     const accountId = parseInt(recordAccountId, 10)
     if (!accountId) {
-      setRecordError('Select an account')
+      setRecordError('برای ثبت درآمد یک حساب انتخاب کنید.')
       return
     }
     setRecordError('')
@@ -121,14 +120,13 @@ export default function PaymentsPage() {
       <main className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex items-center gap-2 flex-wrap">
           <h1 className="text-2xl font-bold text-foreground">{fa.payments.zarinpalTitle}</h1>
-          {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
-          <p className="mt-1 w-full text-sm text-gray-600 dark:text-gray-400">
-            Request a payment and complete it on ZarinPal. You will be redirected back here after payment.
+          <p className="mt-1 w-full text-sm text-muted-foreground">
+            درخواست پرداخت را ثبت کنید و پرداخت را در زرین‌پال کامل کنید؛ سپس به همین صفحه برمی‌گردید.
           </p>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">New payment</h2>
+          <h2 className="text-lg font-semibold text-foreground mb-4">درخواست پرداخت جدید</h2>
           <form onSubmit={handleRequestPayment} className="space-y-4">
             {error && (
               <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-md text-sm">
@@ -137,7 +135,7 @@ export default function PaymentsPage() {
             )}
             <div>
               <label htmlFor="amount_rials" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Amount (Rials)
+                مبلغ (ریال)
               </label>
               <input
                 id="amount_rials"
@@ -145,39 +143,41 @@ export default function PaymentsPage() {
                 min={1000}
                 step={1000}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="e.g. 100000"
+                placeholder="مثلاً ۱۰۰۰۰۰"
                 value={amountRials}
                 onChange={(e) => setAmountRials(e.target.value)}
               />
             </div>
             <div>
               <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Description (optional)
+                توضیح (اختیاری)
               </label>
               <input
                 id="description"
                 type="text"
                 maxLength={255}
                 className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-                placeholder="e.g. Top-up"
+                placeholder="مثلاً شارژ کیف پول"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
             <Button type="submit" disabled={requesting}>
-              {requesting ? 'Redirecting...' : 'Pay with ZarinPal'}
+              {requesting ? 'در حال انتقال…' : 'پرداخت با زرین‌پال'}
             </Button>
           </form>
         </div>
 
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white p-4 border-b border-gray-200 dark:border-gray-700">
-            Payment history
+            سابقهٔ پرداخت‌ها
           </h2>
           {loading ? (
-            <div className="p-6 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="p-6 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <div className="p-4"><LoadError message={loadError} onRetry={loadPayments} loading={loading} /></div>
           ) : payments.length === 0 ? (
-            <div className="p-6 text-gray-500 dark:text-gray-400">No payments yet.</div>
+            <div className="p-6 text-muted-foreground">هنوز پرداختی ثبت نشده است.</div>
           ) : (
             <>
               <ul className="divide-y divide-gray-200 dark:divide-gray-700">

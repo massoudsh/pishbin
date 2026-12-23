@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
-import { apiClient } from '@/lib/api'
+import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import Navbar from '@/components/layout/Navbar'
 import TransactionForm from '@/components/forms/TransactionForm'
@@ -11,10 +11,10 @@ import { fa } from '@/lib/fa'
 import type { Account } from '@/lib/schemas/account'
 import type { Transaction } from '@/lib/schemas/transaction'
 import type { CategoryOption } from '@/components/forms/TransactionForm'
-import { MOCK_ACCOUNTS, MOCK_TRANSACTIONS } from '@/lib/mock-data'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
+import { LoadError } from '@/components/ui/LoadError'
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([])
@@ -30,7 +30,7 @@ export default function TransactionsPage() {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<Transaction | null>(null)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [filters, setFilters] = useState<{
     q?: string
     account_id?: number
@@ -43,7 +43,7 @@ export default function TransactionsPage() {
 
   const loadTransactions = useCallback(async () => {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const params: Record<string, string | number> = {}
       if (filters.q?.trim()) params.q = filters.q.trim()
@@ -56,9 +56,8 @@ export default function TransactionsPage() {
       const data = await apiClient.getTransactions(params)
       setTransactions(Array.isArray(data) ? data : [])
     } catch (error) {
-      console.error('Failed to load transactions:', error)
-      setTransactions(MOCK_TRANSACTIONS as Transaction[])
-      setIsMock(true)
+      setTransactions([])
+      setLoadError(getApiErrorMessage(error))
     } finally {
       setLoading(false)
     }
@@ -68,9 +67,8 @@ export default function TransactionsPage() {
     try {
       const data = await apiClient.getAccounts()
       setAccounts(Array.isArray(data) ? data : [])
-    } catch (error) {
-      console.error('Failed to load accounts:', error)
-      setAccounts(MOCK_ACCOUNTS as Account[])
+    } catch {
+      setAccounts([])
     }
   }, [])
 
@@ -78,9 +76,8 @@ export default function TransactionsPage() {
     try {
       const data = await apiClient.getCategories()
       setCategories(Array.isArray(data) ? data : [])
-    } catch (error) {
-      console.error('Failed to load categories:', error)
-      setCategories([{ id: 1, name: 'خوراک' }, { id: 2, name: 'حمل‌ونقل' }, { id: 3, name: 'سرگرمی' }])
+    } catch {
+      setCategories([])
     }
   }, [])
 
@@ -149,7 +146,6 @@ export default function TransactionsPage() {
           <div className="flex justify-between items-center mb-6 flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold text-foreground">{fa.transactions.title}</h2>
-              {isMock && <Badge variant="warning">نمایش نمونه</Badge>}
             </div>
             <div className="flex gap-2 flex-wrap">
               <Button variant="outline" onClick={() => setImportOpen(true)}>
@@ -193,7 +189,9 @@ export default function TransactionsPage() {
           </div>
 
           {loading ? (
-            <div className="text-center py-12 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="text-center py-12 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <LoadError message={loadError} onRetry={loadTransactions} loading={loading} />
           ) : transactions.length === 0 ? (
             <EmptyState
               title={fa.dashboard.noTransactionsYet}

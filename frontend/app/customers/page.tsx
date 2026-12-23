@@ -5,9 +5,9 @@ import Link from 'next/link'
 import Navbar from '@/components/layout/Navbar'
 import { apiClient, getApiErrorMessage } from '@/lib/api'
 import { fa } from '@/lib/fa'
-import { MOCK_CUSTOMERS } from '@/lib/mock-data'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { LoadError } from '@/components/ui/LoadError'
 
 interface CustomerRow {
   id: number
@@ -30,7 +30,7 @@ interface ScoreData {
 export default function CustomersPage() {
   const [list, setList] = useState<CustomerRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [isMock, setIsMock] = useState(false)
+  const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [scores, setScores] = useState<Record<number, ScoreData>>({})
@@ -43,13 +43,13 @@ export default function CustomersPage() {
 
   async function load() {
     setLoading(true)
-    setIsMock(false)
+    setLoadError('')
     try {
       const customers = await apiClient.getCustomers()
       setList(Array.isArray(customers) ? (customers as CustomerRow[]) : [])
-    } catch {
-      setList(MOCK_CUSTOMERS as CustomerRow[])
-      setIsMock(true)
+    } catch (err) {
+      setList([])
+      setLoadError(getApiErrorMessage(err))
     } finally {
       setLoading(false)
     }
@@ -59,7 +59,7 @@ export default function CustomersPage() {
     e.preventDefault()
     setError('')
     if (!form.name.trim()) {
-      setError('Enter a customer name.')
+      setError('نام مشتری را وارد کنید.')
       return
     }
     setSaving(true)
@@ -116,7 +116,6 @@ export default function CustomersPage() {
       <main className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{fa.customers.title}</h1>
-          {isMock && <span className="text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 px-2 py-1 rounded-full">نمایش نمونه</span>}
         </div>
 
         <Card className="mb-8">
@@ -189,7 +188,9 @@ export default function CustomersPage() {
           <CardHeader className="border-b border-border"><CardTitle>{fa.customers.listTitle}</CardTitle></CardHeader>
           <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 text-gray-500 dark:text-gray-400">{fa.common.loading}</div>
+            <div className="p-6 text-muted-foreground">{fa.common.loading}</div>
+          ) : loadError ? (
+            <div className="p-4"><LoadError message={loadError} onRetry={load} loading={loading} /></div>
           ) : list.length === 0 ? (
             <div className="p-6 text-gray-500 dark:text-gray-400">{fa.customers.noCustomersYet} {fa.customers.addOneAbove}</div>
           ) : (
