@@ -1,5 +1,14 @@
 import { cashAccounts, cashTimeline, currencyBlocked, daysBetween, emptyScenario, openInvoices, type DecisionData, type Scenario } from './decision-center'
 
+function faNumber(value: number) {
+  return value.toLocaleString('fa-IR', { maximumFractionDigits: 0, useGrouping: false })
+}
+
+function faDate(day: string) {
+  return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(`${day}T12:00:00Z`))
+}
+
 /**
  * Five SME decision features derived only from recorded invoices, cheques and
  * customers. Everything here is an explicit, inspectable assumption; none of it
@@ -44,8 +53,16 @@ export function collectionPriorities(data: DecisionData, today: string): Collect
     const customer = data.customers.find(c => c.id === invoice.customer_id)
     const reasons: string[] = []
     let score = 0
+    if (invoice.promise_date && invoice.promise_date < today) {
+      const promiseLate = Math.max(0, daysBetween(invoice.promise_date, today))
+      score += 25 + Math.min(promiseLate, 60)
+      reasons.push(`${faNumber(promiseLate)} روز از قول پرداخت گذشته`)
+    }
     if (daysLate > 0) { score += 20 + Math.min(daysLate, 90) * 2; reasons.push(`${daysLate} روز تأخیر`) }
-    if (invoice.amount > 0) { score += Math.min(20, invoice.amount / 1_000_000); reasons.push('مبلغ قابل توجه') }
+    // Amount only contributes once it is meaningful at the million-toman scale;
+    // a 500 toman line should not be labelled "significant".
+    const amountPoints = Math.min(20, Math.round(invoice.amount / 1_000_000))
+    if (amountPoints >= 1) { score += amountPoints; reasons.push('مبلغ قابل توجه') }
     if (history.averageDelay !== null && history.averageDelay >= 14) { score += 15; reasons.push(`سابقه میانگین تأخیر ${history.averageDelay} روز`) }
     if (history.bouncedChecks > 0) { score += 15; reasons.push(`${history.bouncedChecks} چک برگشتی`) }
     if (customer?.phone?.trim()) { score += 5; reasons.push('راه تماس ثبت‌شده') } else { reasons.push('بدون شماره تماس') }
@@ -55,12 +72,13 @@ export function collectionPriorities(data: DecisionData, today: string): Collect
 
 /** Weekly totals are a rollup of the exact same daily assumptions and events. */
 export function thirteenWeekView(data: DecisionData, today: string, horizonWeeks = 13, scenario: Scenario = emptyScenario) {
-  const timeline = cashTimeline(data, today, horizonWeeks * 7, scenario)
-  return Array.from({ length: timeline.length / 7 }, (_, index) => {
+  const weeks = Number.isFinite(horizonWeeks) ? Math.max(0, Math.floor(horizonWeeks)) : 0
+  const timeline = cashTimeline(data, today, weeks * 7, scenario)
+  return Array.from({ length: Math.floor(timeline.length / 7) }, (_, index) => {
     const days = timeline.slice(index * 7, index * 7 + 7)
     const inflow = days.reduce((sum, day) => sum + day.inflow, 0)
     const outflow = days.reduce((sum, day) => sum + day.outflow, 0)
-    return { weekStart: days[0].date, inflow, outflow, net: inflow - outflow, closing: days[6].balance, days }
+    return { weekStart: days[0].date, inflow, outflow, net: inflow - outflow, closing: days[days.length - 1].balance, days }
   })
 }
 
@@ -71,9 +89,9 @@ export type Capacity = { available: number; ratio: number | null; band: 'unknown
  * recorded obligations, not a creditworthiness rating.
  */
 export function obligationCapacity(data: DecisionData, today: string): Capacity {
-  if (currencyBlocked(data)) return { available: 0, ratio: null, band: 'unknown', used: 0 }
-  const available = cashAccounts(data).reduce((sum, a) => sum + a.balance, 0)
   const used = data.checks.filter(c => c.direction === 'issued' && (c.status === 'pending' || c.status === 'bounced')).reduce((sum, c) => sum + c.amount, 0)
+  if (currencyBlocked(data)) return { available: 0, ratio: null, band: 'unknown', used }
+  const available = cashAccounts(data).reduce((sum, a) => sum + a.balance, 0)
   if (available <= 0) return { available, ratio: null, band: 'unknown', used }
   const ratio = used / available
   return { available, used, ratio, band: ratio <= 0.5 ? 'ample' : ratio <= 0.9 ? 'balanced' : 'strained' }
@@ -105,5 +123,5 @@ export function followUpMessage(data: DecisionData, invoiceId: number, today: st
   const history = paymentReliability(data, today, invoice.customer_id)
   const late = Math.max(0, daysBetween(invoice.due_date, today))
   const tone = history.averageDelay !== null && history.averageDelay >= 14 ? 'با توجه به همکاری‌های پیشین،' : ''
-  return `سلام ${customer?.name ?? 'مشتری گرامی'}، ${tone} لطفاً وضعیت فاکتور شماره ${invoice.id} با سررسید ${invoice.due_date}${late > 0 ? ` (${late} روز گذشته)` : ''} را اعلام کنید. ممنون از همکاری شما.`
+  return `سلام ${customer?.name ?? 'مشتری گرامی'}، ${tone} لطفاً وضعیت فاکتور شماره ${faNumber(invoice.id)} با سررسید ${faDate(invoice.due_date)}${late > 0 ? ` (${faNumber(late)} روز گذشته)` : ''} را اعلام کنید. ممنون از همکاری شما.`
 }

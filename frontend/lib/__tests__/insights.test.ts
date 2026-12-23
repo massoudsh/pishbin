@@ -108,9 +108,46 @@ test('follow-up message uses real invoice data and stays empty for unknown ids',
   const d = data({ invoices: [{ id: 7, customer_id: 1, amount: 5000, due_date: '2026-11-20', paid_date: null, status: 'overdue' }] })
   const message = followUpMessage(d, 7, today)
   assert.match(message, /شرکت الف/)
-  assert.match(message, /7/)
-  assert.match(message, /5 روز/)
+  assert.match(message, /۷/) // Persian invoice number
+  assert.match(message, /۵ روز/)
+  assert.ok(!message.includes('2026-11-20')) // no raw ISO date for the customer
   assert.equal(followUpMessage(d, 999, today), '')
+})
+
+test('overdue promise to pay raises priority and states the reason', () => {
+  const priorities = collectionPriorities(data({
+    invoices: [
+      { id: 1, customer_id: 1, amount: 5_000_000, due_date: '2026-11-20', paid_date: null, status: 'overdue', promise_date: '2026-11-21' },
+      { id: 2, customer_id: 1, amount: 5_000_000, due_date: '2026-11-20', paid_date: null, status: 'overdue', promise_date: '2026-12-01' },
+    ],
+  }), today)
+  assert.equal(priorities[0].invoiceId, 1)
+  assert.ok(priorities[0].reasons.some(reason => reason.includes('قول پرداخت')))
+  assert.ok(priorities[1].score < priorities[0].score)
+})
+
+test('tiny invoice amounts are not labelled significant', () => {
+  const [priority] = collectionPriorities(data({
+    invoices: [{ id: 1, customer_id: 1, amount: 500, due_date: '2026-12-30', paid_date: null, status: 'issued' }],
+  }), today)
+  assert.ok(!priority.reasons.includes('مبلغ قابل توجه'))
+})
+
+test('thirteen week view tolerates degenerate horizons and clamps scenario inputs', () => {
+  assert.deepEqual(thirteenWeekView(data(), today, 0), [])
+  assert.equal(thirteenWeekView(data(), today, 1.9).length, 1)
+  const plan = cashTimeline(data(), today, 3, { purchase: -500, purchaseDay: -2, dailyExpense: -100, receiptPercent: 400, receiptDelay: -3, receiptSource: 'invoices' })
+  assert.deepEqual(plan.map(day => day.balance), [10_000_000, 10_000_000, 10_000_000])
+})
+
+test('obligation capacity reports blocked currency as unknown without hiding cheques', () => {
+  const capacity = obligationCapacity(data({
+    accounts: [{ id: 1, name: 'دلاری', account_type: 'checking', balance: 100, currency: 'USD' }],
+    checks: [{ id: 1, account_id: 1, amount: 500, due_date: today, direction: 'issued', status: 'pending', counterparty_name: 'x' }],
+  }), today)
+  assert.equal(capacity.band, 'unknown')
+  assert.equal(capacity.ratio, null)
+  assert.equal(capacity.used, 500)
 })
 
 

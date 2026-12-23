@@ -86,8 +86,14 @@ export default function DecisionsPage() {
   const aging = useMemo(() => data ? receivablesAging(data, today) : [], [data, today])
   const weeks = useMemo(() => data ? thirteenWeekView(data, today, 13, weekSource === 'baseline' ? emptyScenario : { ...emptyScenario, receiptSource: weekSource, receiptPercent: 100 }) : [], [data, today, weekSource])
   const firstUnderFloor = weeks.flatMap(w => w.days).find(d => d.balance < floor)
-  const sortedQueue = [...queue].sort((a, b) => Number(Boolean(b.promise_date && b.promise_date < today)) - Number(Boolean(a.promise_date && a.promise_date < today)) || (priorities.find(p => p.invoiceId === b.id)?.score ?? 0) - (priorities.find(p => p.invoiceId === a.id)?.score ?? 0))
   const priorityOf = (id: number) => priorities.find(p => p.invoiceId === id)
+  // Score already includes overdue promises; break ties by the nearest promise
+  // and then by invoice id so the order never flickers between renders.
+  const sortedQueue = [...queue].sort((a, b) => (
+    (priorityOf(b.id)?.score ?? 0) - (priorityOf(a.id)?.score ?? 0)
+    || (a.promise_date ?? '9999-12-31').localeCompare(b.promise_date ?? '9999-12-31')
+    || a.id - b.id
+  ))
   const selected = sections.find(s => s.id === active)!
 
   function updateScenario(key: Exclude<keyof Scenario, 'receiptSource'>, value: string, max: number) {
@@ -150,7 +156,7 @@ export default function DecisionsPage() {
               <Stat label="مانده حساب‌های نقدی" value={blocked ? 'نیاز به بررسی' : formatCurrency(currentBalance)} hint="بدون وام، کارت اعتباری و سرمایه‌گذاری" />
               <Stat label="اولین کسری در برنامه پایه" value={blocked ? 'نامشخص' : firstShortage ? formatDate(`${firstShortage.date}T12:00:00Z`) : 'در این بازه دیده نشد'} hint="فقط تعهدات چک؛ نه تضمین کفایت نقدینگی" />
               <Stat label="مطالبات معوق" value={formatCurrency(overdueTotal)} hint="از فاکتورهای باز؛ به معنی پول در دسترس نیست" />
-              <Stat label="پوشش تعهدات با نقدینگی" value={capacity?.ratio === null ? 'نامشخص' : capacity ? `${formatNumber(Math.round(capacity.ratio! * 100))}٪` : '—'} hint={capacity ? `${formatCurrency(capacity.used)} تعهد در برابر ${formatCurrency(capacity.available)} نقدینگی؛ محاسبه ریاضی، نه اعتبارسنجی` : 'شاخص کیفیت داده، نه امتیاز اعتباری'} />
+              <Stat label="پوشش تعهدات با نقدینگی" value={capacity?.ratio === null ? 'نامشخص' : capacity ? `${formatNumber(Math.round(capacity.ratio! * 100))}٪` : '—'} hint={capacity ? capacity.ratio === null ? (blocked ? `${formatCurrency(capacity.used)} تعهد ثبت شده؛ محاسبه به دلیل واحد پول یا حساب نامعتبر متوقف است.` : `${formatCurrency(capacity.used)} تعهد ثبت شده؛ نقدینگی قابل اتکا برای نسبت‌گیری ثبت نشده است.`) : `${formatCurrency(capacity.used)} تعهد در برابر ${formatCurrency(capacity.available)} نقدینگی؛ محاسبه ریاضی، نه اعتبارسنجی` : 'شاخص کیفیت داده، نه امتیاز اعتباری'} />
             </div>
 
             <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
