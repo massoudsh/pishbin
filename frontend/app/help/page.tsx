@@ -6,7 +6,7 @@ import { fa } from '@/lib/fa'
 
 export default function HelpPage() {
   return (
-    <div className="min-h-screen bg-gray-100/80 dark:bg-gray-950">
+    <div className="min-h-screen bg-background">
       <Navbar />
       <main id="main-content" className="max-w-3xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">{fa.settings.help}</h1>

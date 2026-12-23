@@ -30,7 +30,7 @@ export default function ForgotPasswordPage() {
   if (sent) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
-        <div className="max-w-md w-full space-y-6 p-8 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700">
+        <div className="max-w-md w-full space-y-6 p-8 card-elevated">
           <div className="flex flex-col items-center gap-3">
             <Link href="/" className="flex items-center gap-2">
               <div className="h-10 w-10 rounded-lg bg-primary-600 text-white flex items-center justify-center font-bold text-sm">
@@ -59,11 +59,11 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100/80 dark:bg-gray-950 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full space-y-8 p-8 card-elevated">
         <div className="flex flex-col items-center gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-11 w-11 rounded-xl bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            <div className="brand-mark h-11 w-11">
               PB
             </div>
             <span className="font-semibold text-gray-900 dark:text-white">پیش‌بین</span>
@@ -91,7 +91,7 @@ export default function ForgotPasswordPage() {
               type="email"
               autoComplete="email"
               required
-              className="block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 sm:text-sm"
+              className="block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
               placeholder={fa.auth.email}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -101,7 +101,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex justify-center py-3 px-4 text-sm font-medium rounded-xl text-white bg-primary-500 hover:bg-primary-600 focus:ring-2 focus:ring-primary-500/30 disabled:opacity-50 transition-colors"
+              className="w-full flex justify-center py-3 px-4 text-sm font-semibold rounded-xl text-accent-foreground bg-accent hover:bg-accent/90 focus:ring-2 focus:ring-accent/40 disabled:opacity-50 transition-colors"
             >
               {loading ? fa.auth.sending : fa.auth.sendResetLink}
             </button>

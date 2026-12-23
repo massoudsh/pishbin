@@ -125,7 +125,7 @@ export default function DecisionsPage() {
     <div className="min-h-screen bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <header className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 sm:p-9">
+        <header className="hero-panel p-6 sm:p-9">
           <div className="absolute inset-y-0 end-0 w-1 bg-accent" aria-hidden="true" />
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="max-w-2xl space-y-3">
@@ -162,9 +162,9 @@ export default function DecisionsPage() {
             <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
               <nav aria-label="ابزارهای تصمیم‌گیری" className="grid gap-2 sm:grid-cols-2 lg:sticky lg:top-20 lg:grid-cols-1">
                 {sections.map((section, index) => (
-                  <button key={section.id} type="button" aria-pressed={active === section.id} onClick={() => setActive(section.id)} className={`rounded-2xl border p-4 text-start transition-colors ${active === section.id ? 'border-accent bg-accent/10' : 'border-border bg-surface hover:bg-muted'}`}>
+                  <button key={section.id} type="button" aria-pressed={active === section.id} onClick={() => setActive(section.id)} className={`rounded-2xl border p-4 text-start transition-colors ${active === section.id ? 'border-accent/50 bg-accent/10 shadow-sm' : 'border-border bg-surface/70 hover:bg-muted'}`}>
                     <span className="mb-2 block text-xs text-muted-foreground">{formatNumber(index + 1, { minimumIntegerDigits: 2 })}</span>
-                    <span className="block font-semibold">{section.label}</span>
+                    <span className="block font-bold">{section.label}</span>
                     <span className="mt-2 block text-xs leading-6 text-muted-foreground">{section.description}</span>
                   </button>
                 ))}

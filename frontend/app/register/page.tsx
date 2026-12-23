@@ -42,11 +42,11 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100/80 dark:bg-gray-950 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="max-w-md w-full space-y-8 p-8 card-elevated">
         <div className="flex flex-col items-center gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="h-11 w-11 rounded-xl bg-primary-500 text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            <div className="brand-mark h-11 w-11">
               PB
             </div>
             <span className="font-semibold text-gray-900 dark:text-white">پیش‌بین</span>
@@ -71,7 +71,7 @@ export default function RegisterPage() {
                 name="email"
                 type="email"
                 required
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.email}
                 onChange={handleChange}
               />
@@ -85,7 +85,7 @@ export default function RegisterPage() {
                 name="username"
                 type="text"
                 required
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.username}
                 onChange={handleChange}
               />
@@ -98,7 +98,7 @@ export default function RegisterPage() {
                 id="full_name"
                 name="full_name"
                 type="text"
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.full_name}
                 onChange={handleChange}
               />
@@ -113,7 +113,7 @@ export default function RegisterPage() {
                 type="password"
                 required
                 minLength={8}
-                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl placeholder-gray-500 text-gray-900 dark:text-gray-100 dark:bg-gray-800 sm:text-sm focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500"
+                className="mt-1 block w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-xl border-border bg-surface text-foreground placeholder:text-muted-foreground sm:text-sm"
                 value={formData.password}
                 onChange={handleChange}
               />
@@ -124,7 +124,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex justify-center py-3 px-4 text-sm font-medium rounded-xl text-white bg-primary-500 hover:bg-primary-600 focus:ring-2 focus:ring-primary-500/30 focus:ring-offset-2 disabled:opacity-50 transition-colors"
+              className="w-full flex justify-center py-3 px-4 text-sm font-semibold rounded-xl text-accent-foreground bg-accent hover:bg-accent/90 focus:ring-2 focus:ring-accent/40 focus:ring-offset-2 disabled:opacity-50 transition-colors"
             >
               {loading ? fa.auth.creatingAccount : fa.auth.register}
             </button>

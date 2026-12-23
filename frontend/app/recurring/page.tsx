@@ -97,7 +97,7 @@ export default function RecurringPage() {
   const accountName = (id: number) => accounts.find((a) => a.id === id)?.name ?? `${fa.recurring.account} ${id}`
 
   return (
-    <div className="min-h-screen bg-gray-100/80 dark:bg-gray-950">
+    <div className="min-h-screen bg-background">
       <Navbar />
       <main className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

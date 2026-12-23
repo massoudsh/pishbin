@@ -220,7 +220,8 @@ function DashboardPageContent() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">
+              <span className="eyebrow mb-3">نمای کلی کسب‌وکار</span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground mb-2">
                 {fa.dashboard.titleBeforeRealtime}<span className="text-accent">{fa.dashboard.realtime}</span>{fa.dashboard.titleAfterRealtime}
               </h1>
               <p className="text-sm text-muted-foreground">{fa.dashboard.founderOverview}</p>
