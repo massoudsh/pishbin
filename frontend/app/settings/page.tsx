@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { apiClient, getApiErrorMessage } from '@/lib/api'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -38,10 +38,6 @@ export default function SettingsPage() {
   const [restoring, setRestoring] = useState(false)
 
   useEffect(() => {
-    loadUser()
-  }, [])
-
-  useEffect(() => {
     if (user) {
       setForm({
         email: user.email ?? '',
@@ -52,16 +48,16 @@ export default function SettingsPage() {
     }
   }, [user])
 
-  const loadApiKeys = async () => {
+  const loadApiKeys = useCallback(async () => {
     try {
       const list = await apiClient.listApiKeys()
       setApiKeys(list)
     } catch {
       setApiKeys([])
     }
-  }
+  }, [])
 
-  const loadUser = async () => {
+  const loadUser = useCallback(async () => {
     try {
       const data = await apiClient.getCurrentUser()
       setUser(data)
@@ -73,7 +69,11 @@ export default function SettingsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [loadApiKeys])
+
+  useEffect(() => {
+    void loadUser()
+  }, [loadUser])
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()

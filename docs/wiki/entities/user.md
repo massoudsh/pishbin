@@ -18,8 +18,10 @@
 - `email` و `username` هر دو unique و nullable=False
 - حذف User → حذف کاسکیدی همه entityهای وابسته (businesses, accounts, transactions, budgets, goals, banking_messages, payments, recurring_transactions, api_keys)
 - `is_superuser` برای دسترسی ادمین (مصرف دقیق آن در schemas/api لازم است بررسی شود اگر feature جدید نیاز دارد)
+- صفحهٔ تنظیمات فرانت‌اند اطلاعات کاربر و API keyها را هنگام mount با callbackهای پایدار بارگذاری می‌کند تا اجرای effect با تغییرات dependency همگام بماند.
 
 ## منابع کد
 - `backend/app/models/user.py` — مدل اصلی
 - `backend/app/api/v1/auth.py` — register/login/refresh/me/forgot-password/reset-password (۲۹۹ خط)
 - `backend/app/core/security.py` — هش پسورد و JWT
+- `frontend/app/settings/page.tsx` — بارگذاری و ویرایش پروفایل و کلیدهای API
